@@ -1,58 +1,54 @@
-# DogBot Development Guide
+# DogBot V3 – Guide for Claude Code
 
-## Project Structure
-- `dogbot/` - Meta-repository with documentation and project overview
-- `dogbot-api/` - Backend API (FastAPI) - See `dogbot-api/CLAUDE.md` for detailed backend guidance
-- `dogbot-web/` - Frontend application (Vite + React)
-- `dogbot-data/` - Data management and Weaviate schemas
-- `dogbot-www/` - Landing page (wuffchat.de)
+## Goal
 
-## Current Branch Strategy
-- **main**: Production stable releases
-- **feature/improvedFSM-v0.25**: Enhanced FSM with better conversation flow (current stable)
-- **feature/agentic-v0.3**: True agentic BDI architecture (in development)
+DogBot (public name WuffChat) explains a dog's behaviour from the dog's point of view. The dog is called **Balu**. Balu explains behaviour through four instincts (hunting, territorial, pack, sexual), based on the training content of a certified dog-training consultant.
 
-## Version Strategy  
-- **v0.25**: Enhanced FSM - improved prompts, natural conversation, security fixes
-- **v0.3**: True agentic - BDI model, goal-driven behavior, fresh implementation
+V3 is a new build in this repository. V2 is closed (tag `v2-final`); see the README for its state and lessons.
 
-## Quick Development Commands
+## MVP definition
 
-### Cross-Project Setup
-```bash
-# From this directory (/Users/philippkemper/Code/dogbot/dogbot)
-cd ../dogbot-api && python -m venv venv && source venv/bin/activate && pip install -r requirements.txt
-cd ../dogbot-web && npm install
-cd ../dogbot-data && python -m venv venv && source venv/bin/activate && pip install -r requirements.txt
-```
+The MVP is done when:
 
-### Running Services
-```bash
-# API Backend (from dogbot-api/)
-source venv/bin/activate && python src/main.py
+1. a dog owner describes a behaviour in the chat, and Balu explains it understandably from the dog's perspective through the instincts,
+2. the test set proves this: at least 85 % of the criteria are met, and the edge cases S17 to S19 pass without exception,
+3. the application starts and stops on Scalingo with one command each.
 
-# Frontend (from dogbot-web/)
-npm run dev
+## Guardrails
 
-# Landing Page (from dogbot-www/)
-npm run dev
-```
+These are fixed decisions. Do not work around them; if one blocks an issue, stop and ask.
 
-## Repository-Specific Guidance
-- **Backend Development**: See `../dogbot-api/CLAUDE.md` for API architecture, testing, and deployment
-- **Frontend Development**: Standard Vite + React development in `../dogbot-web/`
-- **Data Management**: Weaviate schemas and breed data in `../dogbot-data/`
+1. **The model leads the conversation** (ADR-002). No state machine, no hand-built agent framework (beliefs, goals, planners). Code only enforces hard limits. Apart from the message history there is no conversation state in code.
+2. **No external vector database in the MVP** (ADR-003). The whole knowledge base fits into the context; spike 2.1 decides between context and a tool.
+3. **The test set is the yardstick** (ADR-005). Every change to prompt, knowledge or model is measured on it, graded by an LLM with spot checks by Philipp. Do not claim a quality improvement without a report.
+4. **Runtime model: Anthropic Claude** (ADR-006), Haiku against Sonnet compared on the test set.
+5. **Hosting: Scalingo** (ADR-004), deployment by push after green tests.
+6. **No keys in the repository or the frontend.** Keys live only in environment variables (local `.env`, GitHub secrets, Scalingo environment). Never print or commit them.
+7. **No work leftovers.** Logs, coverage files, debug scripts and local notes stay out of git.
+8. **Keep it lean.** Build the smallest thing that meets the issue's Definition of Done. A spike has a fixed time box and always ends with an ADR.
+9. **V2 is reference only.** Do not change the V2 repositories (`dogbot-api`, `dogbot-web`, `dogbot-data`, `dogbot-www`) for V3, and do not copy V2 code by default. Exception: the knowledge base from `dogbot-data` is converted in story 0.4.
 
-## Security Notes
-- Never commit API keys or sensitive environment variables
-- Use `.env.development.template` files as templates
-- Set production secrets as environment variables in deployment platforms
+ADR-001 to ADR-006 are written down in story 0.2; until then the backlog is the source.
 
-## Architecture Overview
-Current system implements V2 Communication Strategy with:
-- FSM-based conversation flow
-- Multi-agent architecture (Dog Agent + Companion Agent)
-- Rapport-building techniques with presence markers
-- Integration with Weaviate for breed and behavior data
+## Repository structure
 
-See `.CLAUDE_CONTENT/STRATEGY/V2_COMMUNICATION.md` for detailed communication strategy and agentic roadmap.
+| Path | Content |
+| --- | --- |
+| `app/` | V3 application: agent core and chat API |
+| `knowledge/` | Knowledge base in a versioned text format (story 0.4) |
+| `evaluation/` | Test set, evaluation script and reports (epic 1) |
+| `docs/adr/` | Architecture decision records, `ADR-NNN-short-title.md` |
+| `.CLAUDE_CONTENT/` | Concepts from V2 (communication model, rapport, instincts); background, not a specification |
+
+## Working rules
+
+- **Language:** everything in English (code, file names, branches, commits, issues, PRs, ADRs, docs). Content stays German: prompts, knowledge base texts, Balu's answers (ADR-000).
+- **Issues:** work is planned as GitHub issues in `kemperfekt/dogbot` with labels `epic-0` to `epic-6`. Read the issue and its Definition of Done before starting.
+- **One issue, one branch, one PR.** Branch names like `feat/…`, `fix/…`, `docs/…`, `chore/…`. The PR references the issue. Philipp reviews and merges (squash). Do not merge or push to `main` yourself.
+- **Philipp approves** prompts, the README and anything that changes a guardrail.
+- **Tests:** every story ships with tests for its Definition of Done. Tests that call the model are separate from unit tests, which use a simulated model.
+- **Commands** (CI, tests, evaluation) are added here as soon as they exist (stories 0.3 and 1.2).
+
+## Status
+
+Epic E0 (foundation) is in progress. Next issues: #7 (ADRs), #8 (CI), #9 (knowledge base), #10 (API key).

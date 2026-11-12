@@ -31,7 +31,5 @@ dist-ssr
 *.sw?
 
 .claude
-.CLAUDE_CONTENT/
 .vite/
 logs/
-CLAUDE.md
