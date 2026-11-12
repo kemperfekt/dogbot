@@ -41,17 +41,34 @@ flowchart LR
 - GPT-4 phrases the answers; Weaviate finds the matching symptom and instinct texts.
 - Security: API key per request, rate limiting with slowapi, session tokens with expiry (`dogbot-api/src/core/security/`, `tests/test_security.py`).
 
-## What V2 did not achieve
+## State and lessons learned
 
-- **No free conversation.** Every turn is bound to a state. Answers that did not fit the expected step led to repetitions and dead ends. This is the main reason for the V3 approach (ADR-002).
-- **No secret API key.** The frontend sends the key from the browser bundle, so it was effectively public.
-- **No measured quality.** There was no test set; improvements were judged case by case.
+V2 is closed with the tag `v2-final` in all five repositories. All links below point to that tag.
 
-## Lessons for V3
+### What V2 achieved
+
+- **A complete conversation from start to finish.** A dog owner describes a behaviour and gets the explanation from the dog's perspective, an exercise and the option to give feedback. The steps are defined in [`flow_models.py`](https://github.com/kemperfekt/dogbot-api/blob/v2-final/src/models/flow_models.py) and run by [`flow_engine.py`](https://github.com/kemperfekt/dogbot-api/blob/v2-final/src/core/flow_engine.py).
+- **Answers grounded in the knowledge base.** Weaviate finds the matching symptom and instinct texts, loaded from [`dogbot_content.xlsx`](https://github.com/kemperfekt/dogbot-data/tree/v2-final/data) by dogbot-data; GPT-4 only phrases them.
+- **Live in production.** Deployed on Scalingo on 2025-05-30, with a PWA frontend ([dogbot-web](https://github.com/kemperfekt/dogbot-web/tree/v2-final)) and a landing page ([dogbot-www](https://github.com/kemperfekt/dogbot-www/tree/v2-final)). The deployment is shut down.
+- **Basic protection.** API key per request, rate limiting and session tokens with expiry ([`src/core/security/`](https://github.com/kemperfekt/dogbot-api/tree/v2-final/src/core/security), [`test_security.py`](https://github.com/kemperfekt/dogbot-api/blob/v2-final/tests/test_security.py)).
+
+### What V2 did not achieve
+
+- **No free conversation.** Every turn is bound to a state. Answers that did not fit the expected step led to repetitions and dead ends. The "enhanced FSM" until 2025-06-27 softened this with better prompts, but kept the fixed steps.
+- **No secret API key.** The frontend sends the key from the browser ([`Chat.jsx`](https://github.com/kemperfekt/dogbot-web/blob/v2-final/src/components/Chat.jsx)), so it was effectively public. It is worthless since the backend is shut down.
+- **No measured quality.** There was no test set; improvements were judged case by case. Unit tests covered the code, not the quality of the answers, and some frontend tests are outdated (kemperfekt/dogbot-web#6).
+
+### The first V3 attempt
+
+From June to August 2025 a hand-built agent architecture with beliefs, goals and a flow tuner replaced the state machine ([`src/v3/` on `feature/agentic-v0.3`](https://github.com/kemperfekt/dogbot-api/tree/feature/agentic-v0.3/src/v3)). It never completed the happy path: the agent extracted the dog's name, breed and concern correctly, but the goals were not marked as done, so it kept asking for the same information. After several rounds of fixes in the goal and belief logic the attempt was abandoned, and the frontend was reset to the V2 API on 2025-08-22.
+
+### Lessons for V3
 
 1. Fixed rules in code for conversation logic made the bot rigid; in V3 the model leads the conversation and code only enforces hard limits.
 2. Rebuilding an agent framework by hand (beliefs, goals, planners) added complexity without better answers; this ended the first V3 attempt.
 3. Quality needs a yardstick: V3 starts with a test set and a score per run.
+4. Keys belong on the server: any key in V3 lives only in environment variables (story 5.4).
+5. Keep work leftovers out of the repository from the start: logs, coverage files and debug scripts had to be removed afterwards (V.3).
 
 ## License
 
