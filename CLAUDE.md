@@ -28,7 +28,7 @@ These are fixed decisions. Do not work around them; if one blocks an issue, stop
 8. **Keep it lean.** Build the smallest thing that meets the issue's Definition of Done. A spike has a fixed time box and always ends with an ADR.
 9. **V2 is reference only.** Do not change the V2 repositories (`dogbot-api`, `dogbot-web`, `dogbot-data`, `dogbot-www`) for V3, and do not copy V2 code by default. Exception: the knowledge base from `dogbot-data` is converted in story 0.4.
 
-ADR-001 to ADR-006 are written down in story 0.2; until then the backlog is the source.
+The full decisions with context and consequences are in `docs/adr/`.
 
 ## Repository structure
 
