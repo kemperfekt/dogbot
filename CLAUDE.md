@@ -34,7 +34,9 @@ The full decisions with context and consequences are in `docs/adr/`.
 
 | Path | Content |
 | --- | --- |
-| `app/` | V3 application: agent core and chat API |
+| `app/dogbot/` | V3 application (Python package `dogbot`): agent core and chat API |
+| `tests/` | Unit tests (pytest) |
+| `.github/workflows/` | CI: lint, format check and tests on every push and pull request |
 | `knowledge/` | Knowledge base in a versioned text format (story 0.4) |
 | `evaluation/` | Test set, evaluation script and reports (epic 1) |
 | `docs/adr/` | Architecture decision records, `ADR-NNN-short-title.md` |
@@ -47,8 +49,21 @@ The full decisions with context and consequences are in `docs/adr/`.
 - **One issue, one branch, one PR.** Branch names like `feat/…`, `fix/…`, `docs/…`, `chore/…`. The PR references the issue. Philipp reviews and merges (squash). Do not merge or push to `main` yourself.
 - **Philipp approves** prompts, the README and anything that changes a guardrail.
 - **Tests:** every story ships with tests for its Definition of Done. Tests that call the model are separate from unit tests, which use a simulated model.
-- **Commands** (CI, tests, evaluation) are added here as soon as they exist (stories 0.3 and 1.2).
+- **CI must be green** before a PR is ready for review.
+
+## Stack and commands
+
+Python 3.13, dependencies managed with [uv](https://docs.astral.sh/uv/), linting and formatting with ruff, tests with pytest. Add dependencies with `uv add <package>` (or `uv add --dev <package>`) and commit `uv.lock`.
+
+```bash
+uv sync                    # install dependencies into .venv
+uv run ruff check .        # lint
+uv run ruff format .       # format (CI runs it with --check)
+uv run pytest              # tests
+```
+
+The evaluation command is added with story 1.2.
 
 ## Status
 
-Epic E0 (foundation) is in progress. Next issues: #7 (ADRs), #8 (CI), #9 (knowledge base), #10 (API key).
+Epic E0 (foundation) is in progress. Next issues: #9 (knowledge base), #10 (API key).
