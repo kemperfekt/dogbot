@@ -1,5 +1,7 @@
 # DogBot (WuffChat)
 
+[![CI](https://github.com/kemperfekt/dogbot/actions/workflows/ci.yml/badge.svg)](https://github.com/kemperfekt/dogbot/actions/workflows/ci.yml)
+
 A chat assistant that explains a dog's behaviour from the dog's point of view, based on four instincts (hunting, territorial, pack, sexual) and the training content of a certified dog-training consultant.
 
 **Status (November 2026):** V2 is closed; it reflects the state of August 2025. The V2 backend is shut down. V3 is being rebuilt in this repository; see the issues and `docs/adr/`.
