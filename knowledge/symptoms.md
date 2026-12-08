@@ -439,7 +439,7 @@ Jedes plötzliche Geräusch oder jede bedrohliche Bewegung draußen kann meine t
 
 ### Erste Hilfe
 
-Gehe morgens und abends nur kurz mit Deinem Hund zu einer festen Lösestelle, immer dieselbe und möglichst da, wo keine anderen Hunde ihr Geschäft verrichten. Bleibe dort ruhig bei ihm und gib ihm Zeit. Schimpfe nicht, wenn doch etwas in der Wohnung passiert. Löst sich Dein Hund plötzlich in der Wohnung, obwohl er das vorher nie getan hat, lass ihn tierärztlich untersuchen.
+Gehe morgens und abends nur kurz mit Deinem Hund zu einer festen Lösestelle, immer dieselbe und möglichst da, wo keine anderen Hunde ihr Geschäft verrichten. Bleibe dort ruhig bei ihm und gib ihm Zeit. Schimpfe nicht, wenn doch etwas in der Wohnung passiert.
 
 Stichworte: Hundetoilette, Lösestelle, Sicherheitsmanagement
 

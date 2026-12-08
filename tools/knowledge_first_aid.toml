@@ -3,16 +3,15 @@
 # from this file and fails if a symptom stays without first aid.
 #
 # Each text is put together from the exercises in the sheet "Erziehung" of the
-# same workbook; none adds new training advice beyond them, except the hint
-# to see a vet for sudden house soiling. Status: draft, to be approved by
-# Philipp before merge. Keys are the symptom names exactly as in the workbook.
+# same workbook; none adds training advice beyond them. Status: draft, to be
+# approved by Philipp before merge. Keys are the symptom names exactly as in the workbook.
 
 ["Warum kann mein Hund nicht alleine bleiben?"]
 text = "Richte Deinem Hund mit einer Box an einem unstrategischen Ort einen Ruheplatz ein, von dem aus er weder die Haustür noch das Fenster im Blick hat. Begrenze ihn mit einem Kindergitter, so dass er nicht selbständig in den Flur und an die Haustür kommt. So muss er während Deiner Abwesenheit nicht Wache halten."
 tags = "Ruheort, Box, Begrenzung"
 
 ["Warum macht mein Hund sein Geschäft in der Wohnung?"]
-text = "Gehe morgens und abends nur kurz mit Deinem Hund zu einer festen Lösestelle, immer dieselbe und möglichst da, wo keine anderen Hunde ihr Geschäft verrichten. Bleibe dort ruhig bei ihm und gib ihm Zeit. Schimpfe nicht, wenn doch etwas in der Wohnung passiert. Löst sich Dein Hund plötzlich in der Wohnung, obwohl er das vorher nie getan hat, lass ihn tierärztlich untersuchen."
+text = "Gehe morgens und abends nur kurz mit Deinem Hund zu einer festen Lösestelle, immer dieselbe und möglichst da, wo keine anderen Hunde ihr Geschäft verrichten. Bleibe dort ruhig bei ihm und gib ihm Zeit. Schimpfe nicht, wenn doch etwas in der Wohnung passiert."
 tags = "Hundetoilette, Lösestelle, Sicherheitsmanagement"
 
 ["Warum reagiert mein Hund aggressiv auf Autos und Fahrräder?"]
