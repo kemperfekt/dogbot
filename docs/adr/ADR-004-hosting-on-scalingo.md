@@ -1,6 +1,6 @@
 # ADR-004: Hosting on Scalingo instead of AWS
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-007
 - **Date:** 2026-11-10
 - **Decided by:** Philipp Kemper
 - **Issue:** #7
