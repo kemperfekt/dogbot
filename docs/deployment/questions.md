@@ -5,9 +5,10 @@ New entries go at the top. Rules: see [`README.md`](README.md). Fields: *From*, 
 ## Q3 – Can the image tag be sorted by build order?
 
 - **From:** fruehlux · **To:** DogBot · 2026-12-08
-- **Status:** open
+- **Status:** answered (2026-12-08)
 - **Blocks:** fruehlux story 5 (GitOps)
 - **Question:** fruehlux plans to detect new images in the registry from inside the cluster (Flux image automation), so DogBot's CI needs no write access to fruehlux (Q2). Such a tool picks "the newest" tag by sorting, and `sha-<commit>` cannot be sorted. Can CI push one more tag per build that sorts by time, e.g. `main-<YYYYMMDDHHMMSS>-<short sha>`? The `sha-<commit>` tag can stay.
+- **Answer:** Yes. CI pushes a second tag `main-<YYYYMMDDHHMMSS>-<short sha>` per build, timestamp from the commit, never overwritten. See [`requirements.md`](requirements.md), row *Image*.
 
 ## Q2 – How does a new image version reach fruehlux?
 
