@@ -21,7 +21,7 @@ These are fixed decisions. Do not work around them; if one blocks an issue, stop
 1. **The model leads the conversation** (ADR-002). No state machine, no hand-built agent framework (beliefs, goals, planners). Code only enforces hard limits. Apart from the message history there is no conversation state in code.
 2. **No external vector database in the MVP** (ADR-003). The whole knowledge base fits into the context; spike 2.1 decides between context and a tool.
 3. **The test set is the yardstick** (ADR-005). Every change to prompt, knowledge or model is measured on it, graded by an LLM with spot checks by Philipp. Do not claim a quality improvement without a report.
-4. **Runtime model: Anthropic Claude** (ADR-006), Haiku against Sonnet compared on the test set.
+4. **Runtime model: OpenAI** (ADR-008, supersedes ADR-006). Two to three OpenAI models are compared on the test set (story 3.2); the evaluation grader uses the OpenAI API too.
 5. **Hosting: fruehlux** (ADR-007). This repository builds and tests the container image; fruehlux deploys it by GitOps.
 6. **No keys in the repository or the frontend.** Keys live only in environment variables (local `.env`, GitHub secrets, Kubernetes secrets on fruehlux). Never print or commit them.
 7. **No work leftovers.** Logs, coverage files, debug scripts and local notes stay out of git.
