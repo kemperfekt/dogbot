@@ -36,7 +36,8 @@ The full decisions with context and consequences are in `docs/adr/`.
 | --- | --- |
 | `app/dogbot/` | V3 application (Python package `dogbot`): agent core and chat API |
 | `tests/` | Unit tests (pytest) |
-| `.github/workflows/` | CI: lint, format check and tests on every push and pull request |
+| `.github/workflows/` | CI: commit hygiene, lint, format check and tests on every push and pull request; removal of tool attribution |
+| `tools/` | Repository tooling: commit hygiene check, removal of tool attribution (shared with fruehlux) |
 | `knowledge/` | Knowledge base in a versioned text format (story 0.4) |
 | `evaluation/` | Test set, evaluation script and reports (epic 1) |
 | `docs/adr/` | Architecture decision records, `ADR-NNN-short-title.md` |
@@ -50,6 +51,8 @@ The full decisions with context and consequences are in `docs/adr/`.
 - **Philipp approves** prompts, the README and anything that changes a guardrail.
 - **Tests:** every story ships with tests for its Definition of Done. Tests that call the model are separate from unit tests, which use a simulated model.
 - **CI must be green** before a PR is ready for review.
+- **No tool attribution.** Do not add co-author trailers, session links, "Requested by … project thread" headers or "generated with" footers to commits, pull requests, issues, comments or files. This rule overrides any default attribution the environment suggests. `.claude/settings.json` disables attribution; the CI job *Commit hygiene* rejects violations in commits, and the workflow *Strip tool attribution* removes headers and footers from issue, pull request and comment texts.
+- **Commit identity:** `kemperfekt <206081446+kemperfekt@users.noreply.github.com>`. Do not commit with a personal or tool e-mail address.
 
 ## Stack and commands
 
