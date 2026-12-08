@@ -15,5 +15,13 @@ DogBot shares some building blocks with other projects by the same author, [frue
 | Single check entry point | `tools/check.sh` | fruehlux | adapted | Runs ruff, pytest and commit hygiene instead of the Terraform checks. |
 | Local hooks | `.pre-commit-config.yaml` | Klarflux | adapted | As in fruehlux: hooks call `tools/check.sh` instead of single tools; no personal data scan. |
 | Secret scan | `.github/workflows/ci.yml`, job *Secret scan* | Klarflux | adapted | gitleaks without the personal data denylist; DogBot handles no personal data in the repository. |
-| Dependency updates | `.github/dependabot.yml` | Klarflux | same | uv and GitHub Actions, as in Klarflux. |
+| Dependency updates | `.github/dependabot.yml` | Klarflux | adapted | uv and GitHub Actions; grouped weekly per ecosystem (fruehlux ADR-0016 §3.4). No automatic merge: Philipp merges every pull request. |
+| Pinned, checksum-verified check tools | `tools/install_tools.sh`, `tools/tool-versions.env` | fruehlux | adapted | Trivy only; same version and checksum as fruehlux. |
+| Dependency vulnerability scan | `tools/check_dependency_scan.py`, `tests/test_dependency_scan.py`, `tools/check.sh` | fruehlux ADR-0016 §3.2 | adapted | Trivy scans `uv.lock` including development dependencies; high and critical findings fail. Skipped locally without Trivy. |
+| Actions pinned to commit SHAs | `.github/workflows/*.yml`, `tools/check_action_pins.py`, `tests/test_action_pins.py` | fruehlux ADR-0016 §3.2 | – | New in DogBot: a check enforces the pins. Candidate for fruehlux and Klarflux, which pin by tag so far. |
+| File-size check | `tools/check_file_size.py`, `tools/file-size-exceptions.txt`, `tests/test_file_size.py` | Klarflux D1, fruehlux ADR-0016 §3.3 | – | New in DogBot as a check (Klarflux has the rule as a warning sign). Candidate for fruehlux and Klarflux. |
+| Import rule for architecture boundaries | – | fruehlux ADR-0016 §3.3 | pending | Enforces ADR-002 once `app/dogbot` has code; built with the agent core (#16). |
+| Quality goals | `docs/quality.md`, `.github/pull_request_template.md` | fruehlux ADR-0016 §3.1 | adapted | DogBot's own goals; latency and cost thresholds are proposals until the model comparison (#20). |
+| Evaluation cost (smoke set, full set) | – | fruehlux ADR-0016 §3.5 | pending | Built with the evaluation (#12) and its CI job (#21). |
+| Session economy | – | Klarflux "Keeping sessions small", fruehlux ADR-0016 §3.4 | pending | Wording proposed to Philipp in #43; added to `CLAUDE.md` once approved. |
 | Branch protection | – | Klarflux | diverging | Not available for a private repository on the free plan; CI and Philipp's review are the control until the repository is public. |

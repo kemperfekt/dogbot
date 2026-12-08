@@ -1,0 +1,2 @@
+# Source files allowed to exceed 300 lines (tools/check_file_size.py).
+# One per line: <path>  # <reason>. Keep this list short; prefer splitting.

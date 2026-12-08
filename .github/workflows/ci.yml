@@ -1,8 +1,11 @@
 name: CI
 
 # Binding checks for every push and pull request. The job "Checks" runs the
-# same entry point as the local checks (tools/check.sh): ruff, pytest and
-# commit hygiene. Secret scanning (gitleaks) runs here only.
+# same entry point as the local checks (tools/check.sh): ruff, pytest, file
+# size, dependency scan (Trivy) and commit hygiene. Trivy is installed pinned
+# and checksum-verified (tools/install_tools.sh). Secret scanning (gitleaks)
+# runs here only. Third-party actions are pinned to commit SHAs with the
+# version as a comment; Dependabot keeps them current.
 
 on:
   push:
@@ -16,7 +19,7 @@ jobs:
     name: Commit hygiene
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -56,12 +59,16 @@ jobs:
     name: Checks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
       - name: Install dependencies from lock file
         run: uv sync --locked
+      - name: Install pinned check tools (Trivy)
+        run: |
+          tools/install_tools.sh "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Run tools/check.sh
         run: tools/check.sh
 
@@ -72,11 +79,11 @@ jobs:
       contents: read
       pull-requests: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
       - name: Scan with gitleaks
-        uses: gitleaks/gitleaks-action@v3
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

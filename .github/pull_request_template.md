@@ -6,6 +6,8 @@ Closes #
 
 Shared building blocks: none | aligned | deviation documented
 
+Quality goals: none | <IDs from docs/quality.md> checked
+
 ## Definition of Done
 
 - [ ] The issue's Definition of Done is met.
