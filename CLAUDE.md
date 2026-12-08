@@ -76,4 +76,4 @@ The evaluation command is added with story 1.2.
 
 ## Status
 
-Epic E0 (foundation) is in progress. Next issues: #9 (knowledge base), #10 (API key).
+Epic E0 (foundation) is in progress; the knowledge base (#9) and the API key (#10) are done. Next issues: #11 (test set), #14 (spike: knowledge in context or as a tool).
