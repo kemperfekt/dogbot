@@ -12,7 +12,7 @@ The MVP is done when:
 
 1. a dog owner describes a behaviour in the chat, and Balu explains it understandably from the dog's perspective through the instincts,
 2. the test set proves this: at least 85 % of the criteria are met, and the edge cases S17 to S19 pass without exception,
-3. the application starts and stops on Scalingo with one command each.
+3. the application is deployed to fruehlux by GitOps and can be started and stopped by a change in Git (ADR-007).
 
 ## Guardrails
 
@@ -22,8 +22,8 @@ These are fixed decisions. Do not work around them; if one blocks an issue, stop
 2. **No external vector database in the MVP** (ADR-003). The whole knowledge base fits into the context; spike 2.1 decides between context and a tool.
 3. **The test set is the yardstick** (ADR-005). Every change to prompt, knowledge or model is measured on it, graded by an LLM with spot checks by Philipp. Do not claim a quality improvement without a report.
 4. **Runtime model: Anthropic Claude** (ADR-006), Haiku against Sonnet compared on the test set.
-5. **Hosting: Scalingo** (ADR-004), deployment by push after green tests.
-6. **No keys in the repository or the frontend.** Keys live only in environment variables (local `.env`, GitHub secrets, Scalingo environment). Never print or commit them.
+5. **Hosting: fruehlux** (ADR-007). This repository builds and tests the container image; fruehlux deploys it by GitOps.
+6. **No keys in the repository or the frontend.** Keys live only in environment variables (local `.env`, GitHub secrets, Kubernetes secrets on fruehlux). Never print or commit them.
 7. **No work leftovers.** Logs, coverage files, debug scripts and local notes stay out of git.
 8. **Keep it lean.** Build the smallest thing that meets the issue's Definition of Done. A spike has a fixed time box and always ends with an ADR.
 9. **V2 is reference only.** Do not change the V2 repositories (`dogbot-api`, `dogbot-web`, `dogbot-data`, `dogbot-www`) for V3, and do not copy V2 code by default. Exception: the knowledge base from `dogbot-data` is converted in story 0.4.
