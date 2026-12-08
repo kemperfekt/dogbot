@@ -1,0 +1,65 @@
+name: OpenAI smoke test
+
+# Checks that the secret OPENAI_API_KEY works (story 0.5, #10, ADR-008):
+# lists the models and sends one tiny request (a few tokens, well below one
+# cent). Runs on demand and when this file changes in a pull request. The key
+# is only passed in a header and never printed; response bodies are not
+# printed either, only status codes and the model used.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/openai-smoke.yml
+
+permissions: {}
+
+jobs:
+  smoke:
+    name: OpenAI smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - name: Check that the secret is set
+        run: |
+          if [ -z "$OPENAI_API_KEY" ]; then
+            echo "::error::Secret OPENAI_API_KEY is not set or not available to this run."
+            exit 1
+          fi
+
+      - name: List models
+        run: |
+          code=$(curl -sS -o models.json -w '%{http_code}' \
+            -H "Authorization: Bearer $OPENAI_API_KEY" \
+            https://api.openai.com/v1/models)
+          if [ "$code" != "200" ]; then
+            echo "::error::GET /v1/models returned HTTP $code."
+            jq -r '.error.code // .error.type // "no error code"' models.json || true
+            exit 1
+          fi
+          echo "::notice::GET /v1/models returned HTTP 200 with $(jq '.data | length' models.json) models."
+
+      # The smoke model is the smallest available model, only to check that
+      # the account can be billed; the runtime model is chosen in #20.
+      - name: Send one tiny request
+        run: |
+          model=$(jq -r '[.data[].id | select(test("^gpt-[0-9.]+-nano$"))] | sort | last // empty' models.json)
+          if [ -z "$model" ]; then
+            model=$(jq -r '[.data[].id | select(test("^gpt-[0-9.a-z]+-mini$"))] | sort | last // empty' models.json)
+          fi
+          if [ -z "$model" ]; then
+            echo "::error::No nano or mini model found for the smoke request."
+            exit 1
+          fi
+          body=$(jq -n --arg m "$model" '{model: $m, input: "Antworte nur mit: Wuff", max_output_tokens: 16}')
+          code=$(curl -sS -o response.json -w '%{http_code}' \
+            -H "Authorization: Bearer $OPENAI_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d "$body" https://api.openai.com/v1/responses)
+          if [ "$code" != "200" ]; then
+            echo "::error::POST /v1/responses with $model returned HTTP $code ($(jq -r '.error.code // .error.type // "no error code"' response.json))."
+            exit 1
+          fi
+          echo "::notice::POST /v1/responses with $model returned HTTP 200 (status $(jq -r '.status' response.json), $(jq -r '.usage.total_tokens' response.json) tokens)."

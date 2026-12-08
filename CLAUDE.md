@@ -36,7 +36,7 @@ The full decisions with context and consequences are in `docs/adr/`.
 | --- | --- |
 | `app/dogbot/` | V3 application (Python package `dogbot`): agent core and chat API |
 | `tests/` | Unit tests (pytest) |
-| `.github/workflows/` | CI: commit hygiene, pull request title, lint, format check, tests, dependency and secret scan on every push and pull request; main guard; removal of tool attribution |
+| `.github/workflows/` | CI: commit hygiene, pull request title, lint, format check, tests, dependency and secret scan on every push and pull request; main guard; removal of tool attribution; OpenAI smoke test on demand |
 | `tools/` | Repository tooling: single check entry point `check.sh`, commit hygiene and pull request title checks, file size and action pin checks, pinned Trivy install, removal of tool attribution (shared with fruehlux and Klarflux, see `docs/factory.md`) |
 | `knowledge/` | Knowledge base in a versioned text format (story 0.4) |
 | `evaluation/` | Test set, evaluation script and reports (epic 1) |
