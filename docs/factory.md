@@ -9,7 +9,7 @@ DogBot shares some building blocks with other projects by the same author, [frue
 | No tool attribution, commit identity | `CLAUDE.md` (rules), `.claude/settings.json` | Klarflux | same | – |
 | Commit hygiene check | `tools/check_commit_hygiene.py`, `tests/test_commit_hygiene.py` | Klarflux | same | Taken from fruehlux. |
 | Removal of tool attribution | `tools/strip_attribution.py`, `tests/test_strip_attribution.py`, `.github/workflows/strip-attribution.yml` | Klarflux | adapted | Taken from fruehlux, which also removes the leading "requested by" header. |
-| Commit hygiene CI job | `.github/workflows/ci.yml`, job *Commit hygiene* | Klarflux | adapted | Hardened as in fruehlux; a push that opens a branch checks only its newest commit, because older history carries attribution trailers. |
+| Commit hygiene CI job | `.github/workflows/ci.yml`, job *Commit hygiene* | Klarflux | adapted | Hardened as in fruehlux; a push that opens a branch, or a force push whose old head is no longer in the repository, checks only its newest commit, because older history carries attribution trailers. The force-push case is new in DogBot; to flow back to fruehlux. |
 | Pull request title check | `tools/check_pr_title.py`, `tests/test_pr_title.py`, CI job *Commit hygiene* | Klarflux | same | – |
 | Workflow, Definition of Ready and Definition of Done | `CONTRIBUTING.md`, `.github/pull_request_template.md` | Klarflux | adapted | Philipp merges every pull request; Done includes an evaluation report for changes to prompt, knowledge or model (ADR-005); no changelog or versioning. |
 | Single check entry point | `tools/check.sh` | fruehlux | adapted | Runs ruff, pytest and commit hygiene instead of the Terraform checks. |
