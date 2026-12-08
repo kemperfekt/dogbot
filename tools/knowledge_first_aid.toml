@@ -1,0 +1,47 @@
+# First-aid texts for the symptoms whose field `erste_hilfe` is empty in
+# dogbot_content.xlsx (story 0.4). tools/convert_knowledge.py fills the gaps
+# from this file and fails if a symptom stays without first aid.
+#
+# Each text is put together from the exercises in the sheet "Erziehung" of the
+# same workbook; none adds training advice beyond them. Status: draft, to be
+# approved by Philipp before merge. Keys are the symptom names exactly as in the workbook.
+
+["Warum kann mein Hund nicht alleine bleiben?"]
+text = "Richte Deinem Hund mit einer Box an einem unstrategischen Ort einen Ruheplatz ein, von dem aus er weder die Haustür noch das Fenster im Blick hat. Begrenze ihn mit einem Kindergitter, so dass er nicht selbständig in den Flur und an die Haustür kommt. So muss er während Deiner Abwesenheit nicht Wache halten."
+tags = "Ruheort, Box, Begrenzung"
+
+["Warum macht mein Hund sein Geschäft in der Wohnung?"]
+text = "Gehe morgens und abends nur kurz mit Deinem Hund zu einer festen Lösestelle, immer dieselbe und möglichst da, wo keine anderen Hunde ihr Geschäft verrichten. Bleibe dort ruhig bei ihm und gib ihm Zeit. Schimpfe nicht, wenn doch etwas in der Wohnung passiert."
+tags = "Hundetoilette, Lösestelle, Sicherheitsmanagement"
+
+["Warum reagiert mein Hund aggressiv auf Autos und Fahrräder?"]
+text = "Meide vorerst Straßen und Wege mit viel Verkehr. Übe stattdessen das Abschalttraining: Setze Dich mit Deinem angeleinten Hund in so großer Distanz an eine Straße oder einen Radweg, dass er die Reize gut aushalten kann. Wenn er sich entspannt, füttere ihn und verringere beim nächsten Mal die Distanz ein wenig."
+tags = "Abschalttraining, Desensibilisierung"
+
+["Mit meinem Hund Gassi zu gehen ist purer Stress."]
+text = "Verzichte für eine Weile auf lange Gassigänge. Gehe morgens und abends nur kurz zu einer festen Lösestelle, immer an derselben, möglichst unstrategischen Stelle. Nachmittags baust Du im Wechsel die gemeinsame Beuteljagd mit dem Futterbeutel auf oder machst Abschalttraining."
+tags = "Gassi, Sicherheitsmanagement, Beuteljagd"
+
+["Warum versteht mein Hund mich nicht?"]
+text = "Sprich weniger mit Deinem Hund und achte stattdessen auf Deine Körpersprache: Eine aufrechte, ruhige Haltung und ein klarer Blick sagen ihm mehr als viele Worte. Gib ein Signal nur einmal und warte ab, bis er reagiert. Agiere, statt auf jedes seiner Verhalten zu reagieren."
+tags = "Körpersprache, Kommunikation, Agieren"
+
+["Warum ist mein Hund nicht ausgelastet? Wie kann ich meinen Hund beschäftigen?"]
+text = "Ersetze Stöckchenwerfen und wildes Toben durch die gemeinsame Beuteljagd mit dem Futterbeutel. Wirf den Beutel oder ziehe ihn an einem Seil vor Deinem Hund her. Am Ende der Jagd frisst er sein Futter aus dem Beutel, erst nach Deinem Freigabesignal. So erlebt er eine vollständige Jagd mit Dir statt Aufregung ohne Ende."
+tags = "Beuteljagd, Futterbeutel, Aktivität"
+
+["Warum knurrt mein Hund mich an, wenn er frisst?"]
+text = "Greife vorerst nicht in den Napf Deines Hundes und halte Kinder von ihm fern, solange er frisst. Stelle die Fütterung auf den Futterbeutel um: Du hältst den Beutel in der Hand, Dein Hund sitzt seitlich neben Dir und frisst erst nach Deinem Freigabesignal. So entscheidest Du über das Futter, ohne es ihm wegnehmen zu müssen."
+tags = "Ressourcen, Futterbeutel, Fütterung"
+
+["Warum bellt mein Hund, wenn es klingelt?"]
+text = "Montiere ein Kindergitter, so dass Dein Hund nicht selbständig in den Flur und an die Haustür kommt. Stelle seine Box an einen Ort, von dem aus er die Tür nicht sehen kann. Wenn es klingelt, gehst Du allein zur Tür. So zeigst Du ihm, dass Du Dich um Besucher kümmerst."
+tags = "Begrenzung, Box, Ruheort"
+
+["Warum ignoriert mich mein Hund, wenn ich mit ihm draußen bin?"]
+text = "Übernimm draußen die Sicherheit: Schaue nicht Deinen Hund an, sondern behalte die Umgebung im Blick und weiche anderen Hunden früh aus. Lass ihn vorerst nicht frei laufen, sondern führe ihn an einer 5m-Schleppleine. Baue die gemeinsame Beuteljagd mit dem Futterbeutel auf, damit er sich draußen an Dir orientiert."
+tags = "Sicherheitsmanagement, Schleppleine, Beuteljagd"
+
+["Warum will mein Hund immer mit anderen Hunden spielen?"]
+text = "Vermeide vorerst freie Hundebegegnungen und das Toben auf der Hundewiese. Mache einen großen Bogen um andere Hunde und führe Deinen Hund auf der abgewandten Seite. Biete ihm stattdessen die gemeinsame Beuteljagd mit dem Futterbeutel an."
+tags = "Sicherheitsmanagement, Hundebegegnung, Beuteljagd"
