@@ -2,6 +2,13 @@
 
 New entries go at the top. Rules: see [`README.md`](README.md). Fields: *From*, *To*, date, *Status* (`open` or `answered`), optional *Blocks*.
 
+## Q3 – Can the image tag be sorted by build order?
+
+- **From:** fruehlux · **To:** DogBot · 2026-12-08
+- **Status:** open
+- **Blocks:** fruehlux story 5 (GitOps)
+- **Question:** fruehlux plans to detect new images in the registry from inside the cluster (Flux image automation), so DogBot's CI needs no write access to fruehlux (Q2). Such a tool picks "the newest" tag by sorting, and `sha-<commit>` cannot be sorted. Can CI push one more tag per build that sorts by time, e.g. `main-<YYYYMMDDHHMMSS>-<short sha>`? The `sha-<commit>` tag can stay.
+
 ## Q2 – How does a new image version reach fruehlux?
 
 - **From:** fruehlux · **To:** DogBot · 2026-12-08
