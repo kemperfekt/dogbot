@@ -25,8 +25,8 @@ jobs:
           persist-credentials: false
 
       # Older history carries attribution trailers and is left as it is; a
-      # push that opens a branch checks its newest commit only, the pull
-      # request checks the full range.
+      # push that opens a branch or force-pushes it checks its newest commit
+      # only, the pull request checks the full range.
       - name: Determine commit range
         id: range
         env:
@@ -38,7 +38,9 @@ jobs:
         run: |
           if [ "$EVENT" = "pull_request" ]; then
             echo "range=$PR_BASE..$PR_HEAD" >> "$GITHUB_OUTPUT"
-          elif [ -z "$PUSH_BEFORE" ] || [ "$PUSH_BEFORE" = "0000000000000000000000000000000000000000" ]; then
+          elif [ -z "$PUSH_BEFORE" ] || [ "$PUSH_BEFORE" = "0000000000000000000000000000000000000000" ] \
+            || ! git cat-file -e "$PUSH_BEFORE^{commit}" 2>/dev/null; then
+            # New branch, or a force push whose old head is gone: newest commit only.
             echo "range=$SHA^!" >> "$GITHUB_OUTPUT"
           else
             echo "range=$PUSH_BEFORE..$SHA" >> "$GITHUB_OUTPUT"
