@@ -1,281 +1,83 @@
-# Contributing to WuffChat (DogBot)
+# Contributing
 
-Thank you for your interest in contributing to WuffChat! We welcome contributions from developers, dog behavior experts, and anyone passionate about helping dog owners understand their furry friends better.
+This document describes how work flows from an idea to a merged change in DogBot V3. It applies to human and AI-assisted contributions alike. The fixed decisions are the guardrails in [`CLAUDE.md`](CLAUDE.md) and the ADRs in [`docs/adr/`](docs/adr/).
 
-## 🐕 About the Project
+## Workflow overview
 
-**WuffChat** is an AI-powered conversational assistant that helps dog owners understand their furry friends by explaining behavior from the dog's perspective. The project uses advanced AI and a comprehensive knowledge base about canine instincts to provide empathetic, instinct-based behavioral analysis.
+1. **Backlog:** Work is planned as GitHub issues with labels `epic-0` to `epic-6`. Each issue has a Definition of Done.
+2. **Ready:** An issue is picked up only when it meets the Definition of Ready.
+3. **Branch:** Create a short-lived branch from `main`, named `feat/…`, `fix/…`, `docs/…` or `chore/…`.
+4. **Pull request:** Open a pull request that references the issue (`Closes #12`) and fills in the [template](.github/pull_request_template.md), including the line on shared building blocks and the section "Risks and side effects".
+5. **Merge:** Philipp reviews and merges with a squash merge once CI is green. `main` is always in a working state.
 
-> **Technical Note**: This project is internally referred to as "DogBot" in repositories and code. WuffChat is the public-facing brand name.
+## Definition of Ready
 
-## 🏗️ Repository Structure
+An issue is ready when:
 
-This is a meta-repository that contains multiple specialized components:
+- [ ] Its outcome and Definition of Done are clear and testable.
+- [ ] It is small enough for one pull request, or split into steps that each leave `main` working.
+- [ ] Dependencies on other issues, and on fruehlux (see [`docs/deployment/`](docs/deployment/)), are known.
+- [ ] Open questions that would change the solution are answered.
+- [ ] New running costs are named and accepted by Philipp.
+- [ ] Decisions it needs are recorded as approved ADRs; a spike has a fixed time box.
 
-| Repository | Purpose | Tech Stack |
-|------------|---------|------------|
-| **dogbot-agent** | Backend API & AI Logic | FastAPI, GPT-4, Weaviate |
-| **dogbot-web** | Chat Interface | Vite, React, PWA, Tailwind |
-| **dogbot-ops** | Data & Schema Management | Python, Content-as-Code |
-| **dogbot-www** | Landing Page | Static HTML, Tailwind |
+## Definition of Done
 
-## 🚀 Getting Started
+A change is done when:
 
-### Prerequisites
+- [ ] The issue's Definition of Done is met.
+- [ ] Tests cover the change; tests that call the model are kept separate from unit tests.
+- [ ] All CI checks are green.
+- [ ] Changes to prompt, knowledge or model come with an evaluation report on the test set (ADR-005).
+- [ ] No keys, personal data or work leftovers (logs, coverage files, debug scripts) are committed.
+- [ ] Significant decisions are recorded as an ADR; a spike ends with an ADR.
+- [ ] README and affected docs are updated; [`docs/factory.md`](docs/factory.md) is updated if a shared building block changed.
+- [ ] Philipp has approved prompts, README changes and anything that changes a guardrail.
 
-- **Node.js** (v18 or higher)
-- **Python** (3.11 or higher)
-- **Git**
-- **OpenAI API Key** (for AI functionality)
+## Local development
 
-### Development Setup
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/kemperfekt/dogbot.git
-   cd dogbot
-   ```
-
-2. **Set up the backend**
-   ```bash
-   cd dogbot-agent
-   python -m venv venv
-   source venv/bin/activate  # or `venv\Scripts\activate` on Windows
-   pip install -r requirements.txt
-   
-   # Set environment variables
-   export OPENAI_API_KEY=your_key_here
-   
-   # Run tests
-   pytest
-   
-   # Start the API server
-   uvicorn src.main:app --port 8000
-   ```
-
-3. **Set up the frontend**
-   ```bash
-   cd ../dogbot-web
-   npm install
-   
-   # Copy environment template
-   cp .env.development.template .env.development
-   # Edit .env.development and add your API key
-   
-   # Run tests
-   npm test
-   
-   # Start development server
-   npm run dev
-   ```
-
-## 🤝 How to Contribute
-
-### Development Workflow
-
-1. **Fork the repository** on GitHub
-2. **Create a feature branch** from `main`
-   ```bash
-   git checkout -b feature/amazing-feature
-   ```
-3. **Make your changes** following our coding standards
-4. **Test your changes** thoroughly
-   ```bash
-   # Backend tests
-   cd dogbot-agent && pytest
-   
-   # Frontend tests
-   cd dogbot-web && npm test
-   ```
-5. **Commit your changes** with a descriptive message
-   ```bash
-   git commit -m 'Add amazing feature: brief description'
-   ```
-6. **Push to your fork**
-   ```bash
-   git push origin feature/amazing-feature
-   ```
-7. **Open a Pull Request** against the `main` branch
-
-### Types of Contributions
-
-We welcome various types of contributions:
-
-#### 🐛 Bug Reports
-- Use GitHub Issues with the "bug" label
-- Include steps to reproduce
-- Provide error messages and logs
-- Specify your environment (OS, browser, versions)
-
-#### ✨ Feature Requests
-- Use GitHub Issues with the "enhancement" label
-- Describe the use case and expected behavior
-- Consider how it fits with the project's goals
-
-#### 🧠 Knowledge Base Improvements
-- Dog behavior expertise is highly valued
-- Canine instinct research and documentation
-- Training methodology improvements
-
-#### 📝 Documentation
-- README improvements
-- Code comments and docstrings
-- API documentation enhancements
-- User guides and tutorials
-
-#### 🧪 Testing
-- Unit test improvements
-- Integration test coverage
-- Performance testing
-- User experience testing
-
-## 📋 Coding Standards
-
-### Python (Backend)
-- Follow **PEP 8** style guide
-- Use **type hints** for function parameters and return values
-- Write **docstrings** for all public functions and classes
-- Maintain **test coverage** above 80%
-- Use **pytest** for testing
-
-### JavaScript/React (Frontend)
-- Follow **ESLint** configuration
-- Use **functional components** with hooks
-- Write **PropTypes** or consider TypeScript
-- Follow **React testing best practices**
-- Use **Vitest** for testing
-
-### General Guidelines
-- Write **clear, descriptive commit messages**
-- Keep **pull requests focused** on a single feature/fix
-- Include **tests** for new functionality
-- Update **documentation** when needed
-- Follow the **existing code style** in each repository
-
-## 🧠 Understanding the AI Flow
-
-WuffChat uses a sophisticated finite state machine with 11 states:
+Requirements: [uv](https://docs.astral.sh/uv/), which installs the required Python version itself.
 
 ```
-START → GREETING → CONTEXT_GATHERING → INITIAL_ASSESSMENT 
-     → INSTINCT_DIAGNOSIS → DETAILED_SOLUTION → FEEDBACK → END
+uv sync          # install dependencies into .venv
+tools/check.sh   # run the same checks as CI: ruff, pytest, commit hygiene
+uv run ruff format .   # format
 ```
 
-### Core Instincts Model
+Install the local hooks once per clone; they run `tools/check.sh` before every commit and check the commit message:
 
-The system analyzes behavior through four fundamental canine instincts:
-
-- **Jagdinstinkt** (Prey Drive): Chase behavior, resource guarding
-- **Territorialinstinkt** (Territorial): Space protection, alert behavior  
-- **Rudelinstinkt** (Pack): Social hierarchy, cooperation
-- **Sexualinstinkt** (Sexual): Mating behavior, competition
-
-## 🛡️ Security Guidelines
-
-- **Never commit** API keys, passwords, or sensitive data
-- Use **environment variables** for configuration
-- Follow **security best practices** for user data handling
-- Report security vulnerabilities privately to the maintainers
-
-## 🧪 Testing Requirements
-
-### Backend Testing
-```bash
-cd dogbot-agent
-pytest tests/ --cov=src --cov-report=html
+```
+uvx pre-commit install
+uvx pre-commit run --all-files
 ```
 
-### Frontend Testing
-```bash
-cd dogbot-web
-npm test -- --coverage
+CI is the binding control. Local hooks are an early warning only; in cloud sessions they usually do not run. Secret scanning (gitleaks) runs in CI only.
+
+## Commit identity and hygiene
+
+All commits use the anonymous GitHub identity of the repository owner:
+
+```
+git config user.name  "kemperfekt"
+git config user.email "206081446+kemperfekt@users.noreply.github.com"
 ```
 
-### Required Test Coverage
-- **New features**: Must include comprehensive tests
-- **Bug fixes**: Must include regression tests
-- **Minimum coverage**: 80% for new code
+Commits, pull requests and issues contain no tool attribution (no co-author trailers, "generated with" footers or session links). The CI job *Commit hygiene* enforces this for every commit, together with anonymous author and committer addresses. Tools are named once, in the README. The workflow *Strip tool attribution* removes footers that development environments append to issue, pull request and comment texts; to clean all existing texts, run it manually (*Actions → Strip tool attribution → Run workflow*).
 
-## 🚀 Deployment and CI/CD
+## Commit messages and pull request titles
 
-- **Automatic deployment** on merge to `main`
-- **Environment**: Scalingo hosting platform
-- **Domains**: 
-  - Frontend: app.wuffchat.de
-  - API: api.wuffchat.de
-  - Landing: wuffchat.de
+We use [Conventional Commits](https://www.conventionalcommits.org/):
 
-## 📝 Pull Request Guidelines
-
-### PR Title Format
 ```
-type(scope): brief description
+<type>(<optional scope>): <description>
 
-Examples:
-feat(web): add dark mode toggle
-fix(api): resolve session timeout issue
-docs(readme): update installation instructions
+[optional body]
+
+[optional footer, e.g. Closes #12]
 ```
 
-### PR Description Template
-```markdown
-## Description
-Brief description of changes
+Common types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`, `build`. Pull request titles follow the same format, because they become the commit on `main`; CI checks them. Commit messages are written in English.
 
-## Type of Change
-- [ ] Bug fix
-- [ ] New feature
-- [ ] Documentation update
-- [ ] Refactoring
-- [ ] Performance improvement
+## Architecture decisions
 
-## Testing
-- [ ] Unit tests pass
-- [ ] Integration tests pass
-- [ ] Manual testing completed
-
-## Checklist
-- [ ] Code follows style guidelines
-- [ ] Self-review completed
-- [ ] Documentation updated
-- [ ] No sensitive data committed
-```
-
-## 🐾 Dog Behavior Expertise
-
-We especially welcome contributions from:
-
-- **Certified dog trainers**
-- **Veterinary behaviorists** 
-- **Animal psychology researchers**
-- **Experienced dog owners** with specific breed knowledge
-
-### Contributing Knowledge
-- Review existing instinct categorizations
-- Suggest behavior pattern improvements
-- Provide training methodology insights
-- Share real-world case studies (anonymized)
-
-## 📞 Getting Help
-
-- **Questions**: Open a GitHub Discussion
-- **Bugs**: Create a GitHub Issue
-- **Ideas**: Start with a GitHub Discussion
-- **Security**: Email maintainers privately
-
-## 🌟 Recognition
-
-Contributors will be:
-- Listed in our **Contributors** section
-- Credited in **release notes** for significant contributions
-- Invited to join our **Contributors** team for ongoing involvement
-
-## 📄 License
-
-By contributing, you agree that your contributions will be licensed under the same MIT License that covers the project.
-
----
-
-**Happy Contributing!** 🐕✨
-
-Together, we're building something that helps dogs and their humans understand each other better.
+Decisions are recorded in [`docs/adr/`](docs/adr/) as `ADR-NNN-short-title.md`. Accepted ADRs are never edited; they are superseded.
