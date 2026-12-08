@@ -1,0 +1,64 @@
+name: Main guard
+
+# Philipp merges every pull request; the private repository has no branch
+# protection on the free plan (decision in #43, recorded in CLAUDE.md). This
+# workflow detects a commit that reached main without a merged pull request:
+# the run fails, which notifies the pusher, and an issue is
+# opened for Philipp. It detects, it does not prevent. Replace it with a
+# ruleset once the repository is public (#5).
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    name: Main guard
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Look up the pull requests of the pushed commits
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            shas="$AFTER"
+          else
+            shas="$(git rev-list "$BEFORE..$AFTER")"
+          fi
+          echo '{}' > associations.json
+          for sha in $shas; do
+            gh api "repos/$REPO/commits/$sha/pulls" > pulls.json
+            jq --arg sha "$sha" --slurpfile p pulls.json '. + {($sha): $p[0]}' \
+              associations.json > tmp.json && mv tmp.json associations.json
+          done
+
+      - name: Check that every commit came from a merged pull request
+        id: check
+        run: python3 tools/check_main_push.py < associations.json
+
+      - name: Open an alarm issue
+        if: failure() && steps.check.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ACTOR: ${{ github.actor }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh api "repos/$REPO/issues" \
+            -f title="Alarm: commit reached main without a pull request" \
+            -f body="Pushed by $ACTOR. Details and commit SHAs: $RUN_URL. Review the change and revert it through a pull request if needed."

@@ -24,4 +24,4 @@ DogBot shares some building blocks with other projects by the same author, [frue
 | Quality goals | `docs/quality.md`, `.github/pull_request_template.md` | fruehlux ADR-0016 §3.1 | adapted | DogBot's own goals; latency and cost thresholds are proposals until the model comparison (#20). |
 | Evaluation cost (smoke set, full set) | – | fruehlux ADR-0016 §3.5 | pending | Built with the evaluation (#12) and its CI job (#21). |
 | Session economy | – | Klarflux "Keeping sessions small", fruehlux ADR-0016 §3.4 | pending | Wording proposed to Philipp in #43; added to `CLAUDE.md` once approved. |
-| Branch protection | – | Klarflux | diverging | Not available for a private repository on the free plan; CI and Philipp's review are the control until the repository is public. |
+| Branch protection | `.github/workflows/main-guard.yml`, `tools/check_main_push.py`, `tests/test_main_push.py` | Klarflux | diverging | Not available for a private repository on the free plan. Philipp merges every pull request; *Main guard* detects commits on `main` without a merged pull request and opens an alarm issue (decision in #43). A ruleset replaces it once the repository is public. |

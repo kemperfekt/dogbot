@@ -36,7 +36,7 @@ The full decisions with context and consequences are in `docs/adr/`.
 | --- | --- |
 | `app/dogbot/` | V3 application (Python package `dogbot`): agent core and chat API |
 | `tests/` | Unit tests (pytest) |
-| `.github/workflows/` | CI: commit hygiene, pull request title, lint, format check, tests and secret scan on every push and pull request; removal of tool attribution |
+| `.github/workflows/` | CI: commit hygiene, pull request title, lint, format check, tests, dependency and secret scan on every push and pull request; main guard; removal of tool attribution |
 | `tools/` | Repository tooling: single check entry point `check.sh`, commit hygiene and pull request title checks, file size and action pin checks, pinned Trivy install, removal of tool attribution (shared with fruehlux and Klarflux, see `docs/factory.md`) |
 | `knowledge/` | Knowledge base in a versioned text format (story 0.4) |
 | `evaluation/` | Test set, evaluation script and reports (epic 1) |
@@ -48,7 +48,7 @@ The full decisions with context and consequences are in `docs/adr/`.
 
 - **Language:** everything in English (code, file names, branches, commits, issues, PRs, ADRs, docs). Content stays German: prompts, knowledge base texts, Balu's answers (ADR-000).
 - **Issues:** work is planned as GitHub issues in `kemperfekt/dogbot` with labels `epic-0` to `epic-6`. Read the issue and its Definition of Done before starting.
-- **One issue, one branch, one PR.** Branch names like `feat/…`, `fix/…`, `docs/…`, `chore/…`. The PR references the issue and follows the PR template, including the lines `Shared building blocks: none | aligned | deviation documented` and `Quality goals: none | <IDs> checked` (see `docs/quality.md`), and a section "Risks and side effects". Philipp reviews and merges (squash). Do not merge or push to `main` yourself.
+- **One issue, one branch, one PR.** Branch names like `feat/…`, `fix/…`, `docs/…`, `chore/…`. The PR references the issue and follows the PR template, including the lines `Shared building blocks: none | aligned | deviation documented` and `Quality goals: none | <IDs> checked` (see `docs/quality.md`), and a section "Risks and side effects". Philipp reviews and merges (squash). Do not merge or push to `main` yourself. Control on `main` (decision in #43): as long as the repository is private, Philipp's merge is the gate; the workflow *Main guard* fails and opens an alarm issue when a commit reaches `main` without a merged PR. It detects, it does not prevent; a ruleset replaces it once the repository is public.
 - **Commits and PR titles** follow [Conventional Commits](https://www.conventionalcommits.org/), e.g. `feat: add chat endpoint`; CI checks PR titles.
 - **Shared building blocks.** Before changing a building block listed in `docs/factory.md`, check its entry and name any deviation from its origin; update the list in the same PR.
 - **Duty of care.** Report every change that noticeably worsens operational risk, irreversibility, running costs, attack surface, or maintenance effort, even if no one named the risk.
