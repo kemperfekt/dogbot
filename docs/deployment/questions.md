@@ -5,13 +5,15 @@ New entries go at the top. Rules: see [`README.md`](README.md). Fields: *From*, 
 ## Q2 – How does a new image version reach fruehlux?
 
 - **From:** fruehlux · **To:** DogBot · 2026-12-08
-- **Status:** open
+- **Status:** answered (2026-12-08)
 - **Blocks:** fruehlux story 5 (GitOps)
 - **Question:** Options are a pull request from DogBot's CI that bumps the image digest in the fruehlux repository, or an image updater in the cluster that watches the registry. Does DogBot have a preference, e.g. deploy every merge to `main` or only tagged releases?
+- **Answer:** Every merge to `main` with green CI is deployed; DogBot's CI needs no write access to fruehlux. See [`requirements.md`](requirements.md), rows *Image* and *Delivery*.
 
 ## Q1 – Which registry and visibility does the image use?
 
 - **From:** fruehlux · **To:** DogBot · 2026-12-08
-- **Status:** open
+- **Status:** answered (2026-12-08)
 - **Blocks:** fruehlux story 5 (GitOps)
 - **Question:** fruehlux proposes GitHub Container Registry (`ghcr.io/kemperfekt/dogbot`). A public image needs no pull secret in the cluster; a private one needs one. Is a public image fine for DogBot?
+- **Answer:** GitHub Container Registry, private image until story V.5, public afterwards. See [`requirements.md`](requirements.md), row *Image*.
