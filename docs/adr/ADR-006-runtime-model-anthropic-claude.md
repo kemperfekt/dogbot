@@ -1,6 +1,6 @@
 # ADR-006: Runtime model from Anthropic (Claude)
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-008
 - **Date:** 2026-11-10
 - **Decided by:** Philipp Kemper
 - **Issue:** #7
