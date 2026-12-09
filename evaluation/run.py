@@ -14,7 +14,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from dogbot.agent import Agent
-from dogbot.openai_api import Client, create_response
+from dogbot.openai_api import BUDGET_CODES, Client, create_response
 
 from .conversation import play
 from .report import Run, gate, headline, markdown
@@ -92,6 +92,13 @@ def parse(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+def budget_exhausted(error: str) -> bool:
+    """True for HTTP 429 errors that mean no credits or a spend limit (docs/openai.md)."""
+    return "429" in error and (
+        any(code in error for code in BUDGET_CODES) or "credits" in error or "spend limit" in error
+    )
+
+
 def annotate(title: str, text: str) -> None:
     print(f"::notice title={title}::" + text.replace("%", "%25").replace("\n", "%0A"))
 
@@ -121,6 +128,11 @@ def main(argv: list[str] | None = None, client: Client = create_response) -> int
     if os.environ.get("GITHUB_ACTIONS"):
         print(f"::{'notice' if passed else 'error'} title=Score gate::{line.replace('%', '%25')}")
     errors = any(r.error for run in runs for r in run.results)
+    if any(budget_exhausted(r.error) for run in runs for r in run.results):
+        print(
+            "::error title=OpenAI budget exhausted::No credits or a spend limit reached, "
+            "see docs/openai.md"
+        )
     return 1 if errors or not passed else 0
 
 

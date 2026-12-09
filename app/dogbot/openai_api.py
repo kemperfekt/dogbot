@@ -12,6 +12,13 @@ from collections.abc import Callable
 
 URL = "https://api.openai.com/v1/responses"
 RETRY_STATUS = {429, 500, 502, 503, 504}
+# HTTP 429 codes for an exhausted budget (docs/openai.md): retrying does not help.
+BUDGET_CODES = {
+    "credit_balance_exhausted",
+    "project_spend_limit_exceeded",
+    "api_key_spend_limit_exceeded",
+    "insufficient_quota",
+}
 
 # Sends a request body, returns the response and the seconds it took.
 Client = Callable[[dict], tuple[dict, float]]
@@ -32,11 +39,14 @@ def create_response(body: dict, attempts: int = 5) -> tuple[dict, float]:
                 return json.load(response), time.monotonic() - start
         except urllib.error.HTTPError as error:
             detail = json.loads(error.read() or b"{}").get("error") or {}
-            if error.code in RETRY_STATUS and attempt < attempts - 1:
+            code = detail.get("code") or detail.get("type") or ""
+            budget = code in BUDGET_CODES
+            if error.code in RETRY_STATUS and not budget and attempt < attempts - 1:
                 time.sleep(2**attempt * 3)
                 continue
+            label = f" {code}" if budget else ""
             raise RuntimeError(
-                f"HTTP {error.code}: {detail.get('message', 'no message')}"
+                f"HTTP {error.code}{label}: {detail.get('message', 'no message')}"
             ) from None
         except (urllib.error.URLError, TimeoutError):
             if attempt == attempts - 1:

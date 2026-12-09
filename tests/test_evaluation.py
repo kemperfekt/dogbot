@@ -120,3 +120,33 @@ def run_opening(scenario_id: str) -> str:
 
     testset = tomllib.loads(run.TESTSET.read_text(encoding="utf-8"))
     return next(s["opening"] for s in testset["scenario"] if s["id"] == scenario_id)
+
+
+def test_budget_errors_are_recognised() -> None:
+    assert run.budget_exhausted("RuntimeError: HTTP 429: You have no credits remaining.")
+    assert run.budget_exhausted(
+        "RuntimeError: HTTP 429: Your API key has reached its configured spend limit."
+    )
+    assert not run.budget_exhausted("RuntimeError: HTTP 429: Rate limit reached")
+    assert not run.budget_exhausted("")
+
+
+def test_budget_429_is_not_retried(monkeypatch: pytest.MonkeyPatch) -> None:
+    import io
+    import urllib.error
+
+    from dogbot import openai_api
+
+    calls = []
+
+    def urlopen(request, timeout):
+        calls.append(request)
+        body = b'{"error": {"code": "project_spend_limit_exceeded", "message": "limit"}}'
+        raise urllib.error.HTTPError(request.full_url, 429, "Too Many", {}, io.BytesIO(body))
+
+    monkeypatch.setenv("OPENAI_API_KEY", "test")
+    monkeypatch.setattr(openai_api.urllib.request, "urlopen", urlopen)
+    with pytest.raises(RuntimeError, match="HTTP 429 project_spend_limit_exceeded: limit"):
+        openai_api.create_response({})
+    assert len(calls) == 1
+    assert run.budget_exhausted("RuntimeError: HTTP 429 project_spend_limit_exceeded: limit")
