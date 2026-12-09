@@ -31,11 +31,11 @@ uv run python -m evaluation.run --scenarios S01-S05,S17 --model gpt-5.4-mini
 uv run python -m evaluation.run --runs 2                     # two runs, pooled by the score gate
 ```
 
-It needs `OPENAI_API_KEY`, which is only available in GitHub Actions: run the workflow *Evaluation* on demand (any set); it runs the smoke set by itself on pull requests that change `knowledge/`, Balu's system prompt (`app/dogbot/balu.md`, `app/dogbot/prompt.py`), `prompts.py` or `balu.py`, when they are opened, and whenever the label `evaluate` is added to a pull request. Further pushes do not start a paid run; to evaluate again, remove and add the label. The report goes to the job summary; score and missed criteria also appear as annotations. Locally the report is written to `reports/<date>-<model>.md`; a report that a pull request relies on is committed there (first one: baseline #18).
+It needs `OPENAI_API_KEY`, which is only available in GitHub Actions: run the workflow *Evaluation* on demand (any set); it runs the smoke set by itself on pull requests that change `knowledge/`, the application (`app/dogbot/`: Balu's system prompt, the agent core) or `prompts.py`, when they are opened, and whenever the label `evaluate` is added to a pull request. Further pushes do not start a paid run; to evaluate again, remove and add the label. The report goes to the job summary; score and missed criteria also appear as annotations. Locally the report is written to `reports/<date>-<model>.md`; a report that a pull request relies on is committed there (first one: baseline #18).
 
 How a run works:
 
-- **Balu** answers with the system prompt (`app/dogbot/balu.md`, story 2.2) followed by the whole knowledge base in the instructions (ADR-009). Until the agent core (#16) exists, `balu.py` makes the call itself; #16 swaps in the agent core behind the same `answer(history)` call.
+- **Balu** answers with the system prompt (`app/dogbot/balu.md`, story 2.2) followed by the whole knowledge base in the instructions (ADR-009). The evaluation calls the agent core (`app/dogbot/agent.py`, #16) exactly as the application does.
 - **Simulated user:** sends `opening`, then answers Balu from `persona`, for at most `turns` user messages; it may end the chat earlier when its concern is settled.
 - **Grader:** one call per conversation grades all its criteria (scenario plus G1 to G5) with a reason each, strict, with the scenario's `knowledge` entries as reference. A criterion the grader leaves out, or a conversation that fails with an error, counts as not met; any error makes the command exit with 1.
 

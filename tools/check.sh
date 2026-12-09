@@ -21,6 +21,9 @@ uv run pytest -q
 echo "== File size (300 lines)"
 python3 tools/check_file_size.py
 
+echo "== Import rule (ADR-002)"
+python3 tools/check_imports.py
+
 echo "== Action pins (commit SHA)"
 python3 tools/check_action_pins.py
 

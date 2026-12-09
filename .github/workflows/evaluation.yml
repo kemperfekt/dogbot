@@ -28,10 +28,8 @@ on:
     types: [opened, reopened, labeled]
     paths:
       - knowledge/**
-      - app/dogbot/balu.md
-      - app/dogbot/prompt.py
+      - app/dogbot/**
       - evaluation/prompts.py
-      - evaluation/balu.py
       - .github/workflows/evaluation.yml
 
 permissions:

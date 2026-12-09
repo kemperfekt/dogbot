@@ -7,7 +7,6 @@ from pathlib import Path
 import pytest
 
 from evaluation import knowledge, run
-from evaluation.balu import Balu
 from evaluation.cost import Usage
 from evaluation.prompts import END
 
@@ -107,11 +106,6 @@ def test_cost_uses_cached_tokens_and_marks_unknown_models() -> None:
     usage.add(USAGE)
     assert usage.cost("gpt-5.4-mini") == pytest.approx((200 * 0.75 + 800 * 0.075 + 50 * 4.5) / 1e6)
     assert usage.cost("unknown-model") is None
-
-
-def test_prompt_version_changes_with_prompt_or_knowledge() -> None:
-    assert Balu().prompt_version == Balu().prompt_version
-    assert Balu().prompt_version != Balu(prompt="anders").prompt_version
 
 
 def test_knowledge_entry_reads_files_and_headings() -> None:
