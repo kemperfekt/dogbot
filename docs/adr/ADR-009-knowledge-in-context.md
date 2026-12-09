@@ -1,8 +1,8 @@
 # ADR-009: Whole knowledge base in the context
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-09
-- **Decided by:** Philipp Kemper (pending)
+- **Decided by:** Philipp Kemper (merge of #54, 2026-12-09)
 - **Issue:** #14 (spike 2.1)
 
 ## Context
