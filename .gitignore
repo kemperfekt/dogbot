@@ -42,3 +42,4 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .coverage
+spike-2-1-report.json
