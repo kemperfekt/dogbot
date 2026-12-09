@@ -7,7 +7,7 @@
 
 ## Context
 
-ADR-003 keeps the knowledge base out of a vector database and leaves open whether Balu gets the whole base in the context or retrieves entries through a tool. Spike 2.1 measured both on the test set scenarios S01 to S15, one run each, on 2026-12-09:
+ADR-003 keeps the knowledge base out of a vector database and leaves open whether Balu gets the whole base in the context or retrieves entries through a tool. Spike 2.1 measured both on the test set scenarios S01 to S15, two runs each, on 2026-12-09:
 
 - **A, context:** the whole `knowledge/` (about 52,000 tokens) in the instructions.
 - **B, tool:** a catalog of the 58 entry IDs in the instructions; tools `wissen_lesen` (entries by ID) and `rasse_finden` (breed table).
@@ -16,7 +16,7 @@ Same spike prompt, runtime model `gpt-5.4-mini` (reasoning effort low), simulate
 
 ## Results
 
-Averages per conversation (3 to 4 user messages).
+Averages per conversation (3 to 4 user messages), run 1; run 2 in the last rows.
 
 | Measure | A: context | B: tool |
 | --- | --- | --- |
@@ -30,10 +30,13 @@ Averages per conversation (3 to 4 user messages).
 | Latency per answer, p50 / p95 | 1.9 s / 3.8 s | 3.7 s / 5.8 s |
 | Scenario criteria met | 33 / 42 | 33 / 42 |
 | All criteria met (incl. G1 to G5) | 67 / 117 (57 %) | 68 / 117 (58 %) |
+| Run 2: all criteria met | 66 / 117 (56 %) | 60 / 117 (51 %) |
+| Run 2: cost, gpt-5.4-mini | 0.016 USD | 0.016 USD |
+| Run 2: latency p50 / p95 | 1.8 s / 3.5 s | 3.5 s / 6.5 s |
 
 Observations:
 
-- Quality is equal within the noise of one run. Most misses are general criteria (G2 language, G4 repetition) that both variants miss alike; they concern the prompt (story 2.2), not how knowledge is provided.
+- Quality is equal within the noise of two runs (A 57 % and 56 %, B 58 % and 51 %). Most misses are general criteria (G2 language, G4 repetition) that both variants miss alike; they concern the prompt (story 2.2), not how knowledge is provided.
 - The prompt cache decides the cost of A. Within a conversation the cache hits; it lives about 5 to 10 minutes after the last request, and `gpt-5.4-mini` does not support the extended 24-hour retention. With little traffic, every new conversation starts with one uncached call (about 0.04 USD on `gpt-5.4-mini`).
 - B is slower because each answer needs one to two extra round trips for tool calls, and its cost grows with the conversation, since retrieved entries stay in the history.
 
