@@ -2,6 +2,18 @@
 
 New entries go at the top. Rules: see [`README.md`](README.md). Fields: *From*, *To*, date, *Status* (`open` or `answered`), optional *Blocks*.
 
+## Q4 – Which port, health path and runtime limits does the container use?
+
+- **From:** fruehlux · **To:** DogBot · 2026-12-09
+- **Status:** open
+- **Blocks:** first DogBot rollout on fruehlux (story 5)
+- **Question:** fruehlux runs the container with these assumptions (`apps/dogbot/deployment.yaml` in kemperfekt/fruehlux). Please confirm or correct each, and add them to `requirements.md`:
+  1. HTTP on port `8000`, readiness and liveness on `GET /healthz`.
+  2. Runs as a non-root user (UID 10001) with a read-only root file system; only `/tmp` is writable (64 MiB).
+  3. The key arrives as environment variable `ANTHROPIC_API_KEY`.
+  4. Memory 128 MiB requested, 256 MiB limit; CPU 50m requested, 500m limit.
+  5. Outbound only DNS and HTTPS (port 443).
+
 ## Q3 – Can the image tag be sorted by build order?
 
 - **From:** fruehlux · **To:** DogBot · 2026-12-08
