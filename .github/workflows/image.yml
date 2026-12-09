@@ -5,7 +5,8 @@ name: Image
 # GET /healthz). Every push to main also publishes it to
 # ghcr.io/kemperfekt/dogbot with two immutable tags (docs/deployment/requirements.md):
 # sha-<commit> and main-<YYYYMMDDHHMMSS>-<short sha>, the timestamp being the
-# commit time in UTC. A tag that already exists is never overwritten. Uses the
+# commit time in UTC. A tag that already exists is never overwritten. The
+# package is public (docs/deployment/requirements.md, row Image). Uses the
 # Docker CLI of the runner only; no third-party actions besides checkout.
 
 on:

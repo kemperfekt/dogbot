@@ -45,4 +45,4 @@ New entries go at the top. Rules: see [`README.md`](README.md). Fields: *From*, 
 - **Status:** answered (2026-12-08)
 - **Blocks:** fruehlux story 5 (GitOps)
 - **Question:** fruehlux proposes GitHub Container Registry (`ghcr.io/kemperfekt/dogbot`). A public image needs no pull secret in the cluster; a private one needs one. Is a public image fine for DogBot?
-- **Answer:** GitHub Container Registry, private image until story V.5, public afterwards. See [`requirements.md`](requirements.md), row *Image*.
+- **Answer:** GitHub Container Registry, private image until story V.5, public afterwards. *Changed 2026-12-09 by Philipp:* public from the first push, because the repository is public too; fruehlux needs no pull token. See [`requirements.md`](requirements.md), row *Image*.
