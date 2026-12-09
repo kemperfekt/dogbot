@@ -5,7 +5,7 @@ Philipp approves every change to it; every change is measured on the test set (A
 
 from importlib.resources import files
 
-NAME = "balu-v1"
+NAME = "balu-v2"
 
 
 def system_prompt() -> str:
