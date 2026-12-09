@@ -10,7 +10,7 @@ New entries go at the top. Rules: see [`README.md`](README.md). Fields: *From*, 
 - **Question:** fruehlux runs the container with these assumptions (`apps/dogbot/deployment.yaml` in kemperfekt/fruehlux). Please confirm or correct each, and add them to `requirements.md`:
   1. HTTP on port `8000`, readiness and liveness on `GET /healthz`.
   2. Runs as a non-root user (UID 10001) with a read-only root file system; only `/tmp` is writable (64 MiB).
-  3. The key arrives as environment variable `ANTHROPIC_API_KEY`.
+  3. The key arrives as environment variable `OPENAI_API_KEY`.
   4. Memory 128 MiB requested, 256 MiB limit; CPU 50m requested, 500m limit.
   5. Outbound only DNS and HTTPS (port 443).
 
