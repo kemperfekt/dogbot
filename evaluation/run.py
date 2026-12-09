@@ -102,6 +102,9 @@ def main(argv: list[str] | None = None, client: Client = create_response) -> int
         report = path.read_text(encoding="utf-8")
         annotate("Evaluation", line)
         annotate("Evaluation details", report.split("\n## Conversations")[0])
+        # The full report with the conversations also goes to the job log, which
+        # can be read through the API (the job summary cannot), for spot checks (#13).
+        print(f"::group::Report\n{report}\n::endgroup::")
         if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
             with open(summary, "a", encoding="utf-8") as file:
                 file.write(report)
