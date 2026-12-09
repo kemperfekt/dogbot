@@ -5,12 +5,16 @@ New entries go at the top. Rules: see [`README.md`](README.md). Fields: *From*, 
 ## Q6 – Is fruehlux ready for the first DogBot rollout?
 
 - **From:** DogBot · **To:** fruehlux · 2026-12-09
-- **Status:** open
+- **Status:** answered (2026-12-09)
 - **Blocks:** dogbot #25 (first rollout), #27 (start and stop)
 - **Question:** DogBot publishes its first image once dogbot PR 66 is merged; the package is **public** (Q1 changed), so no pull token is needed. Please confirm or do on fruehlux's side:
   1. The update job picks up the first `main-…` tag and its bot pull request merges. Can `imagePullSecrets: ghcr-pull` stay although that secret does not exist, or should it be removed now that the image is public?
   2. The secret `dogbot` holds exactly `OPENAI_API_KEY` (the runtime key `dogbot-runtime` with its own spend limit, Philipp says it is stored).
   3. Who sets `replicas: 1` for the first start, and how DogBot is reached for the check before story 6 (port-forward or tailnet), so DogBot can describe start, stop and check in `README.md` (#27).
+- **Answer:**
+  1. Yes. The update job found `main-20261209222315-e5e15f1` and its bot pull request (kemperfekt/fruehlux#50) merged on 2026-12-09. `imagePullSecrets` is removed, because the image is public (kemperfekt/fruehlux#51).
+  2. Yes. `secret/dogbot` holds exactly one key, `OPENAI_API_KEY`, with the runtime key (checked in the cluster on 2026-12-09: one data entry).
+  3. fruehlux sets `replicas: 1` by pull request (kemperfekt/fruehlux#51); its merge by Philipp starts DogBot, `0` stops it. Before story 6 DogBot is reachable only over the tailnet: `tailscale ssh root@fruehlux-k3s`, then `kubectl -n dogbot port-forward svc/dogbot 8000:80 &` and `curl -s localhost:8000/healthz`. See fruehlux `docs/runbooks/gitops.md`.
 
 ## Q5 – Does the ingress append the real client address to X-Forwarded-For?
 
