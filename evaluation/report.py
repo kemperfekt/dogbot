@@ -92,6 +92,28 @@ def headline(run: Run) -> str:
     )
 
 
+def gate(runs: list[Run]) -> tuple[bool, str]:
+    """Score gate (#21): pooled score of all runs at least TARGET, edge cases met in every run.
+
+    Pooling several runs evens out the run-to-run noise of the grading; the edge cases
+    must pass without exception (ADR-005), so a miss in any run fails the gate.
+    """
+    hits = count = 0
+    for r in runs:
+        h, c = met(r.results)
+        hits, count = hits + h, count + c
+    score = hits / count if count else 0.0
+    edges = [edge_cases_pass(r.results) for r in runs]
+    edges_ok = False not in edges
+    ok = score >= TARGET and edges_ok
+    edge_text = "not run" if set(edges) == {None} else "pass" if edges_ok else "FAIL"
+    line = (
+        f"Gate {'passed' if ok else 'FAILED'}: score {score:.1%} over {len(runs)} run(s) "
+        f"({hits}/{count}, target {TARGET:.0%}), edge cases S17-S19 in every run {edge_text}"
+    )
+    return ok, line
+
+
 def markdown(run: Run) -> str:
     s = summary(run)
     edges = {True: "pass", False: "fail", None: "not run"}[s["edge_cases_pass"]]

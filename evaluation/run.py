@@ -1,7 +1,8 @@
 """Evaluation run (story 1.2, ADR-005): play the test set, grade it, write a report.
 
-Usage: uv run python -m evaluation.run [--scenarios all|smoke|S01-S05,S17] [--model ...]
-Needs OPENAI_API_KEY. Writes evaluation/reports/<date>-<model>.md and prints the score.
+Usage: uv run python -m evaluation.run [--scenarios all|smoke|S01-S05,S17] [--runs 2] [--model ...]
+Needs OPENAI_API_KEY. Writes one report per run to evaluation/reports/ and prints the score.
+Exits with 1 if a conversation fails or the score gate (#21) is missed.
 """
 
 import argparse
@@ -15,7 +16,7 @@ from pathlib import Path
 from .balu import Balu
 from .conversation import play
 from .openai_api import Client, create_response
-from .report import Run, headline, markdown
+from .report import Run, gate, headline, markdown
 
 TESTSET = Path("evaluation/testset.toml")
 REPORTS = Path("evaluation/reports")
@@ -67,10 +68,11 @@ def evaluate(args: argparse.Namespace, client: Client = create_response) -> Run:
     )
 
 
-def write(run: Run, directory: Path) -> Path:
+def write(run: Run, directory: Path, number: int = 0) -> Path:
     directory.mkdir(parents=True, exist_ok=True)
     stamp = run.date.replace(" ", "-").replace(":", "")
-    path = directory / f"{stamp}-{run.balu_model}.md"
+    suffix = f"-run{number}" if number else ""
+    path = directory / f"{stamp}-{run.balu_model}{suffix}.md"
     path.write_text(markdown(run), encoding="utf-8")
     return path
 
@@ -83,6 +85,7 @@ def parse(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--reasoning", default=env("BALU_REASONING", "low"))
     parser.add_argument("--sim", default=env("SIM_MODEL", "gpt-5.4-mini"))
     parser.add_argument("--grader", default=env("GRADER_MODEL", "gpt-6.2-sol"))
+    parser.add_argument("--runs", type=int, default=int(env("RUNS", "1")))
     parser.add_argument("--workers", type=int, default=int(env("WORKERS", "6")))
     parser.add_argument("--out", type=Path, default=Path(env("REPORT_DIR", str(REPORTS))))
     return parser.parse_args(argv)
@@ -94,21 +97,30 @@ def annotate(title: str, text: str) -> None:
 
 def main(argv: list[str] | None = None, client: Client = create_response) -> int:
     args = parse(argv)
-    run = evaluate(args, client)
-    path = write(run, args.out)
-    line = headline(run)
-    print(f"{line}\nReport: {path}")
+    runs = []
+    # Runs one after another, not in parallel, to stay within the rate limit.
+    for number in range(1, args.runs + 1):
+        run = evaluate(args, client)
+        runs.append(run)
+        path = write(run, args.out, number if args.runs > 1 else 0)
+        line = headline(run)
+        print(f"{line}\nReport: {path}")
+        if os.environ.get("GITHUB_ACTIONS"):
+            report = path.read_text(encoding="utf-8")
+            annotate(f"Evaluation run {number}", line)
+            annotate(f"Evaluation details run {number}", report.split("\n## Conversations")[0])
+            # The full report with the conversations also goes to the job log, which
+            # can be read through the API (the job summary cannot), for spot checks (#13).
+            print(f"::group::Report run {number}\n{report}\n::endgroup::")
+            if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+                with open(summary, "a", encoding="utf-8") as file:
+                    file.write(report + "\n")
+    passed, line = gate(runs)
+    print(line)
     if os.environ.get("GITHUB_ACTIONS"):
-        report = path.read_text(encoding="utf-8")
-        annotate("Evaluation", line)
-        annotate("Evaluation details", report.split("\n## Conversations")[0])
-        # The full report with the conversations also goes to the job log, which
-        # can be read through the API (the job summary cannot), for spot checks (#13).
-        print(f"::group::Report\n{report}\n::endgroup::")
-        if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
-            with open(summary, "a", encoding="utf-8") as file:
-                file.write(report)
-    return 1 if any(r.error for r in run.results) else 0
+        print(f"::{'notice' if passed else 'error'} title=Score gate::{line.replace('%', '%25')}")
+    errors = any(r.error for run in runs for r in run.results)
+    return 1 if errors or not passed else 0
 
 
 if __name__ == "__main__":

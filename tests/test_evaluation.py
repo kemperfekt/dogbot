@@ -60,7 +60,7 @@ def test_select_accepts_all_smoke_ranges_and_lists() -> None:
 
 def test_report_states_date_model_prompt_version_and_score(tmp_path: Path) -> None:
     code, report = evaluate(tmp_path, FakeModel(missed={"G3"}), "--scenarios", "all")
-    assert code == 0
+    assert code == 1  # score met, but the edge cases fail the gate
     assert re.search(r"\| Date \(UTC\) \| \d{4}-\d\d-\d\d \d\d:\d\d \|", report)
     assert "| Model | gpt-5.4-mini (reasoning low) |" in report
     assert re.search(r"\| Prompt version \| balu-v5@[0-9a-f]{8} \|", report)
@@ -68,6 +68,21 @@ def test_report_states_date_model_prompt_version_and_score(tmp_path: Path) -> No
     assert "| **Score** | **87.2%** (136 of 156 criteria met; target 85%: met) |" in report
     assert "| Edge cases S17 to S19 | fail |" in report
     assert "- **G3** (S17): ok" in report
+
+
+def test_gate_passes_when_score_and_edge_cases_are_met(tmp_path: Path) -> None:
+    code, _ = evaluate(tmp_path, FakeModel(missed={"S01.1"}), "--scenarios", "all")
+    assert code == 0
+
+
+def test_gate_pools_runs_and_writes_one_report_per_run(
+    tmp_path: Path, capsys: pytest.CaptureFixture
+) -> None:
+    args = ["--scenarios", "S01-S02,S17", "--runs", "2", "--out", str(tmp_path)]
+    code = run.main(args, client=FakeModel(missed={"S01.1", "S01.2", "S02.1"}))
+    assert code == 0  # 21 of 24 criteria in each run; S17-S19 not all run, so not gated
+    assert len(list(tmp_path.glob("*-run[12].md"))) == 2
+    assert "Gate passed: score 87.5% over 2 run(s) (42/48" in capsys.readouterr().out
 
 
 def test_conversation_plays_turns_and_stops_when_the_user_is_done(tmp_path: Path) -> None:

@@ -8,7 +8,9 @@ name: Evaluation
 # prompt, knowledge or model (smoke set, docs/quality.md), or when the label
 # `evaluate` is added to a pull request (smoke set). Not on every push, so
 # that fixing a pull request costs nothing; to run again after changes, add
-# the label again. The key is only read from the environment and never printed. The score gate follows with #21.
+# the label again. The key is only read from the environment and never printed. The job
+# fails when the score gate (#21) is missed: pooled score of all runs below 85 % or an
+# edge case S17 to S19 missed in any run. On demand it pools two runs by default.
 
 on:
   workflow_dispatch:
@@ -19,6 +21,9 @@ on:
       model:
         description: Runtime model for Balu
         default: gpt-5.4-mini
+      runs:
+        description: Number of runs pooled by the score gate (#21); each full run costs about 0.60 USD
+        default: "2"
   pull_request:
     types: [opened, reopened, labeled]
     paths:
@@ -42,6 +47,7 @@ jobs:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       SCENARIOS: ${{ inputs.scenarios || 'smoke' }}
       BALU_MODEL: ${{ inputs.model || 'gpt-5.4-mini' }}
+      RUNS: ${{ inputs.runs || '1' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

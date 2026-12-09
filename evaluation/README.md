@@ -28,6 +28,7 @@ One command plays the scenarios against Balu, grades every criterion and writes 
 uv run python -m evaluation.run                      # full set, 20 scenarios
 uv run python -m evaluation.run --scenarios smoke    # S01, S09, S13, S16 and the edge cases S17 to S19
 uv run python -m evaluation.run --scenarios S01-S05,S17 --model gpt-5.4-mini
+uv run python -m evaluation.run --runs 2                     # two runs, pooled by the score gate
 ```
 
 It needs `OPENAI_API_KEY`, which is only available in GitHub Actions: run the workflow *Evaluation* on demand (any set); it runs the smoke set by itself on pull requests that change `knowledge/`, Balu's system prompt (`app/dogbot/balu.md`, `app/dogbot/prompt.py`), `prompts.py` or `balu.py`, when they are opened, and whenever the label `evaluate` is added to a pull request. Further pushes do not start a paid run; to evaluate again, remove and add the label. The report goes to the job summary; score and missed criteria also appear as annotations. Locally the report is written to `reports/<date>-<model>.md`; a report that a pull request relies on is committed there (first one: baseline #18).
@@ -42,4 +43,6 @@ The report states date, commit, model, **prompt version** (`<prompt name>@<hash>
 
 Defaults (environment variable or option): Balu `gpt-5.4-mini` with reasoning `low` (`BALU_MODEL`, `BALU_REASONING`), simulated user `gpt-5.4-mini` (`SIM_MODEL`), grader `gpt-6.2-sol` (`GRADER_MODEL`). The grader is a stronger model than the one under test so that Balu does not grade itself; its share of the run cost is small. Prices per model are in `cost.py` with the date they were read; a model without a price shows `n/a`.
 
-The score gate in CI (fail below target) follows with #21; Philipp's spot check of the grading with #13.
+**Score gate (#21):** the command exits with 1, and the workflow job fails, when the pooled score of all runs (`--runs`, `RUNS`) is below 85 % or an edge case S17 to S19 misses a criterion in any run. A single run varies by several points, so the workflow pools two runs when started on demand; pull requests run the smoke set once. Each run writes its own report (`…-run1.md`, `…-run2.md`) and prints it, conversations included, to the job log.
+
+**Spot check (#13):** Philipp judged a sample of the grading. As a result, G4 counts only a nearly verbatim repeated sentence (short phrases, a repeated refusal and a repeated urgent call to see the vet are allowed), and G2 does not count a word the human used as jargon (test set version 4).
