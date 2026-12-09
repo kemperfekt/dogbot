@@ -2,6 +2,13 @@
 
 New entries go at the top. Rules: see [`README.md`](README.md). Fields: *From*, *To*, date, *Status* (`open` or `answered`), optional *Blocks*.
 
+## Q5 – Does the ingress append the real client address to X-Forwarded-For?
+
+- **From:** DogBot · **To:** fruehlux · 2026-12-09
+- **Status:** open
+- **Blocks:** opening the chat API to the public (rate limit per IP, #24)
+- **Question:** DogBot limits messages per client IP and takes the last entry of `X-Forwarded-For`, because earlier entries can be forged by the client. Please confirm that the ingress is the only proxy that appends to this header and appends the real client address, also behind a Hetzner load balancer (e.g. with the PROXY protocol). If there is a second hop, which entry should DogBot use?
+
 ## Q4 – Which port, health path and runtime limits does the container use?
 
 - **From:** fruehlux · **To:** DogBot · 2026-12-09

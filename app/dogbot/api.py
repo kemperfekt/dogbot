@@ -8,6 +8,7 @@ POST /chat  {"message": "...", "session_id": "..."}  ->  {"session_id": "...", "
 GET /healthz  ->  200 "ok", without calling the model.
 """
 
+import json
 import logging
 
 from starlette.applications import Starlette
@@ -16,6 +17,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, PlainTextResponse
 from starlette.routing import Route
 
+from . import limits
 from .agent import Agent
 from .openai_api import Client, create_response
 from .sessions import Busy, Sessions
@@ -28,14 +30,35 @@ def error(status: int, message: str) -> JSONResponse:
 
 
 def create_app(
-    agent: Agent | None = None, client: Client = create_response, sessions: Sessions | None = None
+    agent: Agent | None = None,
+    client: Client = create_response,
+    sessions: Sessions | None = None,
+    rate: limits.RateLimit | None = None,
 ) -> Starlette:
     agent = agent or Agent()
     sessions = Sessions() if sessions is None else sessions
+    rate = rate or limits.RateLimit()
 
     async def chat(request: Request) -> JSONResponse:
+        ip = limits.client_ip(
+            request.headers.get("x-forwarded-for"), request.client and request.client.host
+        )
+        if over := rate.check(ip):
+            reason, retry = over
+            text = {
+                "ip": "Too many messages; please wait a moment.",
+                "day": "Balu is resting for today; please come back tomorrow.",
+            }[reason]
+            return JSONResponse(
+                {"error": text}, status_code=429, headers={"Retry-After": str(retry)}
+            )
+        raw = b""
+        async for chunk in request.stream():
+            raw += chunk
+            if len(raw) > limits.MAX_BODY_BYTES:
+                return error(413, "Request body too large.")
         try:
-            body = await request.json()
+            body = json.loads(raw)
         except ValueError:
             return error(400, "Body must be JSON.")
         message = body.get("message") if isinstance(body, dict) else None
@@ -44,6 +67,8 @@ def create_app(
             return error(400, "Field 'message' must be a non-empty string.")
         if session_id is not None and not isinstance(session_id, str):
             return error(400, "Field 'session_id' must be a string.")
+        if len(message) > limits.MAX_MESSAGE_CHARS:
+            return error(413, f"Message longer than {limits.MAX_MESSAGE_CHARS} characters.")
         session_id = session_id or sessions.start()
         try:
             history = sessions.take(session_id)
@@ -51,6 +76,9 @@ def create_app(
             return error(409, "Balu is still answering the previous message.")
         if history is None:
             return error(404, "Unknown or expired session; start without session_id.")
+        if sum(item.get("role") == "user" for item in history) >= limits.MAX_TURNS:
+            sessions.finish(session_id, None)
+            return error(409, "This conversation is long enough; please start a new one.")
         turn = [{"role": "user", "content": message.strip()}]
         new_items = None
         try:
