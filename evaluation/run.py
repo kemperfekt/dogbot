@@ -15,7 +15,7 @@ from pathlib import Path
 
 from .balu import Balu
 from .conversation import play
-from .openai_api import Client, create_response
+from .openai_api import BUDGET_CODES, Client, create_response
 from .report import Run, gate, headline, markdown
 
 TESTSET = Path("evaluation/testset.toml")
@@ -93,7 +93,9 @@ def parse(argv: list[str] | None = None) -> argparse.Namespace:
 
 def budget_exhausted(error: str) -> bool:
     """True for HTTP 429 errors that mean no credits or a spend limit (docs/openai.md)."""
-    return "429" in error and ("credits" in error or "spend limit" in error)
+    return "429" in error and (
+        any(code in error for code in BUDGET_CODES) or "credits" in error or "spend limit" in error
+    )
 
 
 def annotate(title: str, text: str) -> None:

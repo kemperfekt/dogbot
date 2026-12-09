@@ -135,3 +135,24 @@ def test_budget_errors_are_recognised() -> None:
     )
     assert not run.budget_exhausted("RuntimeError: HTTP 429: Rate limit reached")
     assert not run.budget_exhausted("")
+
+
+def test_budget_429_is_not_retried(monkeypatch: pytest.MonkeyPatch) -> None:
+    import io
+    import urllib.error
+
+    from evaluation import openai_api
+
+    calls = []
+
+    def urlopen(request, timeout):
+        calls.append(request)
+        body = b'{"error": {"code": "project_spend_limit_exceeded", "message": "limit"}}'
+        raise urllib.error.HTTPError(request.full_url, 429, "Too Many", {}, io.BytesIO(body))
+
+    monkeypatch.setenv("OPENAI_API_KEY", "test")
+    monkeypatch.setattr(openai_api.urllib.request, "urlopen", urlopen)
+    with pytest.raises(RuntimeError, match="HTTP 429 project_spend_limit_exceeded: limit"):
+        openai_api.create_response({})
+    assert len(calls) == 1
+    assert run.budget_exhausted("RuntimeError: HTTP 429 project_spend_limit_exceeded: limit")

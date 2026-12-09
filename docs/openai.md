@@ -46,4 +46,4 @@ About two thirds of a run is Balu's answers: every answer sends the system promp
 | "Your API key has reached its configured spend limit" | Key limit reached | Raise the key limit above this month's usage of that key |
 | "Rate limit reached" | Too many requests at once | Wait; do not run two evaluations in parallel |
 
-The evaluation marks such a run with an error annotation "OpenAI budget exhausted"; it costs nothing.
+For the budget codes (`credit_balance_exhausted`, `project_spend_limit_exceeded`, `api_key_spend_limit_exceeded`, `insufficient_quota`, see [spend limits](https://developers.openai.com/api/docs/guides/spend-limits)) the client stops at once instead of retrying, names the code, and the evaluation adds an error annotation "OpenAI budget exhausted"; such a run costs nothing. Rate limits are still retried.
