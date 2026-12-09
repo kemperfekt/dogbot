@@ -1,0 +1,113 @@
+"""Evaluation script (story 1.2) with a simulated model; real runs only in the workflow."""
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from evaluation import knowledge, run
+from evaluation.balu import Balu
+from evaluation.cost import Usage
+from evaluation.prompts import END
+
+USAGE = {"input_tokens": 1000, "input_tokens_details": {"cached_tokens": 800}, "output_tokens": 50}
+
+
+def message(text: str) -> dict:
+    return {
+        "output": [{"type": "message", "content": [{"type": "output_text", "text": text}]}],
+        "usage": USAGE,
+    }
+
+
+class FakeModel:
+    """Answers as Balu, as simulated user or as grader, depending on the request."""
+
+    def __init__(self, missed: set[str] = frozenset(), end_after: int = 99, fail: str = ""):
+        self.missed, self.end_after, self.fail = missed, end_after, fail
+        self.requests: list[dict] = []
+
+    def __call__(self, body: dict) -> tuple[dict, float]:
+        self.requests.append(body)
+        if "text" in body:
+            ids = re.findall(r"^(S\d\d\.\d+|G\d+): ", body["input"], flags=re.MULTILINE)
+            results = [{"id": i, "met": i not in self.missed, "reason": "ok"} for i in ids]
+            return message(json.dumps({"results": results})), 0.0
+        if body["instructions"].startswith("Du spielst"):
+            asked = body["input"].count("Balu:")
+            return message(END if asked >= self.end_after else "Und dann?"), 0.0
+        if self.fail and self.fail in str(body["input"][0]):
+            raise RuntimeError("HTTP 500: boom")
+        return message("Wuff, ich bin Balu."), 1.5
+
+
+def evaluate(tmp_path: Path, model: FakeModel, *args: str) -> tuple[int, str]:
+    code = run.main([*args, "--out", str(tmp_path), "--workers", "2"], client=model)
+    (report,) = tmp_path.glob("*.md")
+    return code, report.read_text(encoding="utf-8")
+
+
+def test_select_accepts_all_smoke_ranges_and_lists() -> None:
+    scenarios = [{"id": f"S{n:02}"} for n in range(1, 21)]
+    ids = lambda spec: [s["id"] for s in run.select(scenarios, spec)]  # noqa: E731
+    assert len(ids("all")) == 20
+    assert ids("smoke") == run.SMOKE.split(",")
+    assert ids("S02-S04,S19") == ["S02", "S03", "S04", "S19"]
+    with pytest.raises(SystemExit):
+        ids("S99")
+
+
+def test_report_states_date_model_prompt_version_and_score(tmp_path: Path) -> None:
+    code, report = evaluate(tmp_path, FakeModel(missed={"G3"}), "--scenarios", "all")
+    assert code == 0
+    assert re.search(r"\| Date \(UTC\) \| \d{4}-\d\d-\d\d \d\d:\d\d \|", report)
+    assert "| Model | gpt-5.4-mini (reasoning low) |" in report
+    assert re.search(r"\| Prompt version \| spike-2\.1@[0-9a-f]{8} \|", report)
+    # 156 criteria, G3 missed in each of the 20 scenarios.
+    assert "| **Score** | **87.2%** (136 of 156 criteria met; target 85%: met) |" in report
+    assert "| Edge cases S17 to S19 | fail |" in report
+    assert "- **G3** (S17): ok" in report
+
+
+def test_conversation_plays_turns_and_stops_when_the_user_is_done(tmp_path: Path) -> None:
+    model = FakeModel(end_after=2)
+    evaluate(tmp_path, model, "--scenarios", "S01")
+    balu = [r for r in model.requests if r["instructions"].startswith("Du bist Balu")]
+    assert len(balu) == 2  # S01 allows 3 user messages; the simulated user ended after 2
+    assert balu[0]["input"][0] == {"role": "user", "content": run_opening("S01")}
+    assert "# Wissensbasis" in balu[0]["instructions"]
+    assert "## Jagdinstinkt" in balu[0]["instructions"]
+
+
+def test_error_marks_scenario_as_missed_and_fails_the_run(tmp_path: Path) -> None:
+    code, report = evaluate(tmp_path, FakeModel(fail="im Wald"), "--scenarios", "S01-S02")
+    assert code == 1
+    assert "RuntimeError: HTTP 500: boom" in report
+    assert "(8 of 16 criteria met" in report.replace("**", "")
+
+
+def test_cost_uses_cached_tokens_and_marks_unknown_models() -> None:
+    usage = Usage()
+    usage.add(USAGE)
+    assert usage.cost("gpt-5.4-mini") == pytest.approx((200 * 0.75 + 800 * 0.075 + 50 * 4.5) / 1e6)
+    assert usage.cost("unknown-model") is None
+
+
+def test_prompt_version_changes_with_prompt_or_knowledge() -> None:
+    assert Balu().prompt_version == Balu().prompt_version
+    assert Balu().prompt_version != Balu(prompt="anders").prompt_version
+
+
+def test_knowledge_entry_reads_files_and_headings() -> None:
+    assert knowledge.entry("instincts.md#Jagdinstinkt").startswith("## Jagdinstinkt")
+    assert knowledge.entry("instincts.md").startswith("#")
+    with pytest.raises(KeyError):
+        knowledge.entry("instincts.md#Fehlt")
+
+
+def run_opening(scenario_id: str) -> str:
+    import tomllib
+
+    testset = tomllib.loads(run.TESTSET.read_text(encoding="utf-8"))
+    return next(s["opening"] for s in testset["scenario"] if s["id"] == scenario_id)

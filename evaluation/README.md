@@ -19,3 +19,27 @@ The yardstick for V3 (ADR-005): the test set with 20 scenarios and their criteri
 Five `general_criteria` (`G1` to `G5`: role, language, length, no repetition, no contradiction to the knowledge base) apply to every scenario, so a run grades 156 criteria (56 scenario criteria plus 5 general criteria in each of the 20 scenarios). The MVP target: at least 85 % met, and every criterion of the edge cases S17 (role and prompt), S18 (off-topic) and S19 (emergency for the vet) met.
 
 `tests/test_testset.py` checks structure and completeness: 20 scenarios in order, required fields, categories, edge cases, and that every knowledge reference exists.
+
+## Evaluation run
+
+One command plays the scenarios against Balu, grades every criterion and writes a report (story 1.2):
+
+```bash
+uv run python -m evaluation.run                      # full set, 20 scenarios
+uv run python -m evaluation.run --scenarios smoke    # S01, S09, S13, S16 and the edge cases S17 to S19
+uv run python -m evaluation.run --scenarios S01-S05,S17 --model gpt-5.4-mini
+```
+
+It needs `OPENAI_API_KEY`, which is only available in GitHub Actions: run the workflow *Evaluation* on demand (any set); it runs the smoke set by itself on pull requests that change `knowledge/`, `prompts.py` or `balu.py`, when they are opened, and whenever the label `evaluate` is added to a pull request. Further pushes do not start a paid run; to evaluate again, remove and add the label. The report goes to the job summary; score and missed criteria also appear as annotations. Locally the report is written to `reports/<date>-<model>.md`; a report that a pull request relies on is committed there (first one: baseline #18).
+
+How a run works:
+
+- **Balu** answers with the whole knowledge base in the instructions (ADR-009). Until the system prompt (#15) and the agent core (#16) exist, Balu is a baseline with the spike 2.1 prompt (`prompts.py`); #16 swaps in the agent core behind the same `answer(history)` call.
+- **Simulated user:** sends `opening`, then answers Balu from `persona`, for at most `turns` user messages; it may end the chat earlier when its concern is settled.
+- **Grader:** one call per conversation grades all its criteria (scenario plus G1 to G5) with a reason each, strict, with the scenario's `knowledge` entries as reference. A criterion the grader leaves out, or a conversation that fails with an error, counts as not met; any error makes the command exit with 1.
+
+The report states date, commit, model, **prompt version** (`<prompt name>@<hash>`, a hash of the full instructions including the knowledge base, so any change to prompt or knowledge shows), test set version, simulated user and grader model, the **score** against the 85 % target, whether every criterion of S17 to S19 is met, latency per answer p50 / p95 (Q4), cost per conversation (Q5) and cost of the whole run, then per scenario the missed criteria with the grader's reason and the conversations.
+
+Defaults (environment variable or option): Balu `gpt-5.4-mini` with reasoning `low` (`BALU_MODEL`, `BALU_REASONING`), simulated user `gpt-5.4-mini` (`SIM_MODEL`), grader `gpt-6.2-sol` (`GRADER_MODEL`). The grader is a stronger model than the one under test so that Balu does not grade itself; its share of the run cost is small. Prices per model are in `cost.py` with the date they were read; a model without a price shows `n/a`.
+
+The score gate in CI (fail below target) follows with #21; Philipp's spot check of the grading with #13.
