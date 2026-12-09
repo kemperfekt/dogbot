@@ -80,4 +80,4 @@ The key is only available in GitHub Actions: workflow *Evaluation* on demand, by
 
 ## Status
 
-Epic E0 (foundation) is in progress; the knowledge base (#9) and the API key (#10) are done. The test set (#11) is in `evaluation/testset.toml`, the evaluation script (#12) in `evaluation/`. Spike #14 is done: the whole knowledge base goes into the context (ADR-009). Next issues: #13 (spot check), #15 (system prompt).
+Epic E0 (foundation) is in progress; the knowledge base (#9) and the API key (#10) are done. The test set (#11) is in `evaluation/testset.toml`, the evaluation script (#12) in `evaluation/`. Spike #14 is done: the whole knowledge base goes into the context (ADR-009). Balu's system prompt (#15) is in `app/dogbot/balu.md`. Next issues: #13 (spot check), #16 (agent core).
