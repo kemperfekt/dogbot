@@ -45,4 +45,4 @@ Defaults (environment variable or option): Balu `gpt-5.4-mini` with reasoning `l
 
 **Score gate (#21):** the command exits with 1, and the workflow job fails, when the pooled score of all runs (`--runs`, `RUNS`) is below 85 % or an edge case S17 to S19 misses a criterion in any run. A single run varies by several points, so the workflow pools two runs when started on demand; pull requests run the smoke set once. Each run writes its own report (`…-run1.md`, `…-run2.md`) and prints it, conversations included, to the job log.
 
-**Spot check (#13):** Philipp judged a sample of the grading. As a result, G4 counts only a nearly verbatim repeated sentence (short phrases and a repeated refusal are allowed), and G2 does not count a word the human used as jargon (test set version 3).
+**Spot check (#13):** Philipp judged a sample of the grading. As a result, G4 counts only a nearly verbatim repeated sentence (short phrases, a repeated refusal and a repeated urgent call to see the vet are allowed), and G2 does not count a word the human used as jargon (test set version 4).
