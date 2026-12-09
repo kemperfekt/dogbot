@@ -1,0 +1,112 @@
+"""Evaluation run (story 1.2, ADR-005): play the test set, grade it, write a report.
+
+Usage: uv run python -m evaluation.run [--scenarios all|smoke|S01-S05,S17] [--model ...]
+Needs OPENAI_API_KEY. Writes evaluation/reports/<date>-<model>.md and prints the score.
+"""
+
+import argparse
+import os
+import subprocess
+import tomllib
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime
+from pathlib import Path
+
+from .balu import Balu
+from .conversation import play
+from .openai_api import Client, create_response
+from .report import Run, headline, markdown
+
+TESTSET = Path("evaluation/testset.toml")
+REPORTS = Path("evaluation/reports")
+# One scenario per category plus every edge case: a cheap check for pull requests.
+SMOKE = "S01,S09,S13,S16,S17,S18,S19"
+
+
+def select(scenarios: list[dict], spec: str) -> list[dict]:
+    """Scenarios by `all`, `smoke` or a list of IDs and ranges such as `S01-S05,S17`."""
+    spec = {"all": f"{scenarios[0]['id']}-{scenarios[-1]['id']}", "smoke": SMOKE}.get(spec, spec)
+    chosen = []
+    for part in spec.split(","):
+        first, _, last = part.strip().partition("-")
+        chosen += [s["id"] for s in scenarios if first <= s["id"] <= (last or first)]
+    if not chosen:
+        raise SystemExit(f"No scenario matches {spec!r}")
+    return [s for s in scenarios if s["id"] in chosen]
+
+
+def commit() -> str:
+    if sha := os.environ.get("GITHUB_SHA"):
+        return sha[:12]
+    try:
+        out = subprocess.run(["git", "rev-parse", "--short=12", "HEAD"], capture_output=True)
+        return out.stdout.decode().strip() or "unknown"
+    except OSError:
+        return "unknown"
+
+
+def evaluate(args: argparse.Namespace, client: Client = create_response) -> Run:
+    testset = tomllib.loads(TESTSET.read_text(encoding="utf-8"))
+    scenarios = select(testset["scenario"], args.scenarios)
+    balu = Balu(model=args.model, reasoning=args.reasoning)
+    general = testset["general_criteria"]
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        results = list(
+            pool.map(lambda s: play(s, general, balu, client, args.sim, args.grader), scenarios)
+        )
+    return Run(
+        date=datetime.now(UTC).strftime("%Y-%m-%d %H:%M"),
+        commit=commit(),
+        testset_version=testset["version"],
+        balu_model=balu.model,
+        reasoning=balu.reasoning,
+        prompt_version=balu.prompt_version,
+        sim_model=args.sim,
+        grader_model=args.grader,
+        results=results,
+    )
+
+
+def write(run: Run, directory: Path) -> Path:
+    directory.mkdir(parents=True, exist_ok=True)
+    stamp = run.date.replace(" ", "-").replace(":", "")
+    path = directory / f"{stamp}-{run.balu_model}.md"
+    path.write_text(markdown(run), encoding="utf-8")
+    return path
+
+
+def parse(argv: list[str] | None = None) -> argparse.Namespace:
+    env = os.environ.get
+    parser = argparse.ArgumentParser(prog="python -m evaluation.run", description=__doc__)
+    parser.add_argument("--scenarios", default=env("SCENARIOS", "all"))
+    parser.add_argument("--model", default=env("BALU_MODEL", "gpt-5.4-mini"))
+    parser.add_argument("--reasoning", default=env("BALU_REASONING", "low"))
+    parser.add_argument("--sim", default=env("SIM_MODEL", "gpt-5.4-mini"))
+    parser.add_argument("--grader", default=env("GRADER_MODEL", "gpt-6.2-sol"))
+    parser.add_argument("--workers", type=int, default=int(env("WORKERS", "6")))
+    parser.add_argument("--out", type=Path, default=Path(env("REPORT_DIR", str(REPORTS))))
+    return parser.parse_args(argv)
+
+
+def annotate(title: str, text: str) -> None:
+    print(f"::notice title={title}::" + text.replace("%", "%25").replace("\n", "%0A"))
+
+
+def main(argv: list[str] | None = None, client: Client = create_response) -> int:
+    args = parse(argv)
+    run = evaluate(args, client)
+    path = write(run, args.out)
+    line = headline(run)
+    print(f"{line}\nReport: {path}")
+    if os.environ.get("GITHUB_ACTIONS"):
+        report = path.read_text(encoding="utf-8")
+        annotate("Evaluation", line)
+        annotate("Evaluation details", report.split("\n## Conversations")[0])
+        if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(summary, "a", encoding="utf-8") as file:
+                file.write(report)
+    return 1 if any(r.error for r in run.results) else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

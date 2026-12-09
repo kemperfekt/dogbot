@@ -72,8 +72,12 @@ tools/check.sh             # all checks as in CI (lint, format, tests, file size
                            # dependency scan, commit hygiene)
 ```
 
-The evaluation command is added with story 1.2.
+```bash
+uv run python -m evaluation.run --scenarios smoke   # evaluation run, needs OPENAI_API_KEY (evaluation/README.md)
+```
+
+The key is only available in GitHub Actions: workflow *Evaluation* on demand, by itself on pull requests that change prompt, knowledge or model, or with the label `evaluate` on a pull request.
 
 ## Status
 
-Epic E0 (foundation) is in progress; the knowledge base (#9) and the API key (#10) are done. The test set (#11) is in `evaluation/testset.toml`. Next issues: #14 (spike: knowledge in context or as a tool), #12 (evaluation script).
+Epic E0 (foundation) is in progress; the knowledge base (#9) and the API key (#10) are done. The test set (#11) is in `evaluation/testset.toml`, the evaluation script (#12) in `evaluation/`. Spike #14 is done: the whole knowledge base goes into the context (ADR-009). Next issues: #13 (spot check), #15 (system prompt).

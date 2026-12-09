@@ -1,0 +1,51 @@
+name: Evaluation
+
+# Evaluation run (story 1.2, ADR-005): plays the test set scenarios against
+# Balu, grades every criterion with an LLM and writes the report to the job
+# summary; score and missed criteria also appear as annotations. Calls the
+# OpenAI API and costs money (full set roughly one US dollar, smoke set about
+# a third), so it runs only on demand (any set), on pull requests that change
+# prompt, knowledge or model (smoke set, docs/quality.md), or when the label
+# `evaluate` is added to a pull request (smoke set). Not on every push, so
+# that fixing a pull request costs nothing; to run again after changes, add
+# the label again. The key is only read from the environment and never printed. The score gate follows with #21.
+
+on:
+  workflow_dispatch:
+    inputs:
+      scenarios:
+        description: "all, smoke, or IDs and ranges such as S01-S05,S17"
+        default: all
+      model:
+        description: Runtime model for Balu
+        default: gpt-5.4-mini
+  pull_request:
+    types: [opened, reopened, labeled]
+    paths:
+      - knowledge/**
+      - evaluation/prompts.py
+      - evaluation/balu.py
+      - .github/workflows/evaluation.yml
+
+permissions:
+  contents: read
+
+jobs:
+  evaluation:
+    name: Evaluation
+    if: github.event.action != 'labeled' || github.event.label.name == 'evaluate'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      SCENARIOS: ${{ inputs.scenarios || 'smoke' }}
+      BALU_MODEL: ${{ inputs.model || 'gpt-5.4-mini' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: Run evaluation
+        run: uv run python -m evaluation.run
