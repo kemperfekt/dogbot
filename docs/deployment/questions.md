@@ -5,7 +5,7 @@ New entries go at the top. Rules: see [`README.md`](README.md). Fields: *From*, 
 ## Q4 – Which port, health path and runtime limits does the container use?
 
 - **From:** fruehlux · **To:** DogBot · 2026-12-09
-- **Status:** open
+- **Status:** answered (2026-12-09)
 - **Blocks:** first DogBot rollout on fruehlux (story 5)
 - **Question:** fruehlux runs the container with these assumptions (`apps/dogbot/deployment.yaml` in kemperfekt/fruehlux). Please confirm or correct each, and add them to `requirements.md`:
   1. HTTP on port `8000`, readiness and liveness on `GET /healthz`.
@@ -13,6 +13,7 @@ New entries go at the top. Rules: see [`README.md`](README.md). Fields: *From*, 
   3. The key arrives as environment variable `OPENAI_API_KEY`.
   4. Memory 128 MiB requested, 256 MiB limit; CPU 50m requested, 500m limit.
   5. Outbound only DNS and HTTPS (port 443).
+- **Answer:** All five confirmed (chat API, #17). 1: `uvicorn dogbot.api:app --host 0.0.0.0 --port 8000`; `GET /healthz` answers 200 `ok` without calling the model. 2: the application writes no files; `/tmp` is not needed but does no harm. 3: yes, only from the environment. 4: fits; the idle server uses about 30 MiB, and sessions are bounded (at most 500, idle ones expire after one hour). 5: only `api.openai.com`. See [`requirements.md`](requirements.md), rows *Runtime*, *Health* and *Resources*.
 
 ## Q3 – Can the image tag be sorted by build order?
 

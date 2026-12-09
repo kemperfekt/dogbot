@@ -31,7 +31,7 @@ uv run python -m evaluation.run --scenarios S01-S05,S17 --model gpt-5.4-mini
 uv run python -m evaluation.run --runs 2                     # two runs, pooled by the score gate
 ```
 
-It needs `OPENAI_API_KEY`, which is only available in GitHub Actions: run the workflow *Evaluation* on demand (any set); it runs the smoke set by itself on pull requests that change `knowledge/`, the application (`app/dogbot/`: Balu's system prompt, the agent core) or `prompts.py`, when they are opened, and whenever the label `evaluate` is added to a pull request. Further pushes do not start a paid run; to evaluate again, remove and add the label. The report goes to the job summary; score and missed criteria also appear as annotations. Locally the report is written to `reports/<date>-<model>.md`; a report that a pull request relies on is committed there (first one: baseline #18).
+It needs `OPENAI_API_KEY`, which is only available in GitHub Actions: run the workflow *Evaluation* on demand (any set); it runs the smoke set by itself on pull requests that change `knowledge/`, Balu's system prompt or the agent core (`app/dogbot/`: `balu.md`, `prompt.py`, `agent.py`, `knowledge.py`, `openai_api.py`) or `prompts.py`, when they are opened, and whenever the label `evaluate` is added to a pull request. Further pushes do not start a paid run; to evaluate again, remove and add the label. The report goes to the job summary; score and missed criteria also appear as annotations. Locally the report is written to `reports/<date>-<model>.md`; a report that a pull request relies on is committed there (first one: baseline #18).
 
 How a run works:
 

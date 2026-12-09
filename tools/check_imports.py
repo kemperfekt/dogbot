@@ -2,7 +2,7 @@
 
 Enforces ADR-002 (the model leads the conversation): agent frameworks and state-machine
 libraries must not enter the application (fruehlux ADR-0016 §3.3, story 2.3). Approved
-are the OpenAI SDK (ADR-008) and, from the chat API story 2.4 on, its web framework;
+are the OpenAI SDK (ADR-008) and the web framework of the chat API (story 2.4);
 adding a package to `APPROVED` needs Philipp's review. The same rule applies to the
 runtime dependencies in `pyproject.toml`.
 """
@@ -18,7 +18,7 @@ from pathlib import Path
 APP = Path("app/dogbot")
 PYPROJECT = Path("pyproject.toml")
 OWN = "dogbot"
-APPROVED = {"openai"}
+APPROVED = {"openai", "starlette", "uvicorn"}
 # Named so the error explains why; anything else unapproved fails too.
 FORBIDDEN = {
     "agents",  # OpenAI Agents SDK
