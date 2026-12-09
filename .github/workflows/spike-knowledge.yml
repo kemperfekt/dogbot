@@ -1,0 +1,35 @@
+name: Spike 2.1 knowledge
+
+# Spike 2.1 (#14): plays the test set scenarios S01 to S15 with the whole
+# knowledge base in context and with knowledge as a tool, grades them and
+# reports tokens, cost, latency and criteria as annotations. Costs about one
+# US dollar per run. Runs on demand and when the spike code changes in a pull
+# request. The key is only read from the environment and never printed.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/spike-knowledge.yml
+      - evaluation/spike_knowledge/**
+
+permissions:
+  contents: read
+
+jobs:
+  spike:
+    name: Spike 2.1 knowledge
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      SCENARIOS: S01-S15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: Run spike
+        run: uv run python -m evaluation.spike_knowledge.run
