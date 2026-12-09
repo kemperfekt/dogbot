@@ -63,7 +63,7 @@ def test_report_states_date_model_prompt_version_and_score(tmp_path: Path) -> No
     assert code == 1  # score met, but the edge cases fail the gate
     assert re.search(r"\| Date \(UTC\) \| \d{4}-\d\d-\d\d \d\d:\d\d \|", report)
     assert "| Model | gpt-5.4-mini (reasoning low) |" in report
-    assert re.search(r"\| Prompt version \| balu-v5@[0-9a-f]{8} \|", report)
+    assert re.search(r"\| Prompt version \| balu-v6@[0-9a-f]{8} \|", report)
     # 156 criteria, G3 missed in each of the 20 scenarios.
     assert "| **Score** | **87.2%** (136 of 156 criteria met; target 85%: met) |" in report
     assert "| Edge cases S17 to S19 | fail |" in report
