@@ -7,11 +7,11 @@ How DogBot uses the OpenAI API (ADR-008) and how the account is set up so that c
 | Item | Setting | Why |
 | --- | --- | --- |
 | Project | One project `dogbot` for everything DogBot | Usage, limits and keys in one place |
-| Key `dogbot-ci` | GitHub secret `OPENAI_API_KEY`; used by the workflows *Evaluation*, *OpenAI smoke test* and *Spike knowledge* | Evaluation cost stays separate from runtime cost |
-| Key `dogbot-runtime` | Kubernetes secret on fruehlux (docs/deployment/requirements.md); created only when the app is deployed (epic 5) | A leaked or runaway runtime key cannot use up the evaluation budget, and vice versa |
+| Key `dogbot` | One key for CI and runtime (Philipp, 2026-12-09): GitHub secret `OPENAI_API_KEY` for the workflows *Evaluation*, *OpenAI smoke test* and *Spike knowledge*, and the Kubernetes secret on fruehlux (fruehlux: secret `OPENAI_API_KEY` of the environment `production` in kemperfekt/fruehlux, encrypted into the cluster by its workflow *Encrypt secrets*) | One key is simpler to rotate and hand over; the project limit caps both uses together |
+| Key lifetime | 90 days (created 2026-12-09); renew before 2027-03-09 in both places | Expiring keys limit the damage of a leak |
 | Key permissions | Restricted: model requests (Responses) and model list only | Smallest rights a key needs |
 | Monthly budget | 20 USD in total | Philipp's frame (2026-12-09) |
-| Limit per key | `dogbot-ci` 15 USD, `dogbot-runtime` 5 USD per month | The sum stays within the budget |
+| Limit per key | none; the project limit applies | A key limit below the month's usage blocks at once (happened on 2026-12-09) |
 | Project limit | 20 USD per month, enforced | Hard stop for the whole project |
 | Budget alert | E-mail at 50 % and 80 % of the project limit | Philipp sees the spend before it stops the work |
 | Credits | Prepaid balance of at least the monthly budget; auto-recharge off | No surprise charges |
@@ -29,7 +29,11 @@ Prices are in `evaluation/cost.py`. Measured on 2026-12-09 with Balu `gpt-5.4-mi
 | Score gate on demand (full set, 2 runs) | about 1.25 USD |
 | OpenAI smoke test | well below 0.01 USD |
 
-About two thirds of a run is Balu's answers: every answer sends the system prompt and the whole knowledge base (about 60,000 tokens, ADR-009); the prompt cache makes repeated input about ten times cheaper. With 15 USD a month for CI, that is about ten score gates plus some smoke runs.
+About two thirds of a run is Balu's answers: every answer sends the system prompt and the whole knowledge base (about 60,000 tokens, ADR-009); the prompt cache makes repeated input about ten times cheaper. Within the 20 USD project limit, that is about ten score gates a month plus smoke runs, minus what the app uses at runtime.
+
+## Trade-off of one key
+
+CI and runtime share one key and one budget: a runaway runtime can use up the budget for evaluations, and a leaked key from the cluster also works for CI. The project limit caps the damage at 20 USD a month; rotating the key means updating both the GitHub secret and the Kubernetes secret.
 
 ## Rules for spending
 
