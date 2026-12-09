@@ -36,7 +36,7 @@ The full decisions with context and consequences are in `docs/adr/`.
 | --- | --- |
 | `app/dogbot/` | V3 application (Python package `dogbot`): agent core and chat API |
 | `tests/` | Unit tests (pytest) |
-| `.github/workflows/` | CI: commit hygiene, pull request title, lint, format check, tests, dependency and secret scan on every push and pull request; removal of tool attribution; OpenAI smoke test on demand |
+| `.github/workflows/` | CI: commit hygiene, pull request title, lint, format check, tests, dependency and secret scan on every push and pull request; container image build and smoke test (published to ghcr.io from `main`); removal of tool attribution; OpenAI smoke test on demand |
 | `tools/` | Repository tooling: single check entry point `check.sh`, commit hygiene and pull request title checks, file size and action pin checks, pinned Trivy install, removal of tool attribution (shared with fruehlux and Klarflux, see `docs/factory.md`) |
 | `knowledge/` | Knowledge base in a versioned text format (story 0.4) |
 | `evaluation/` | Test set, evaluation script and reports (epic 1) |
@@ -80,4 +80,4 @@ The key is only available in GitHub Actions: workflow *Evaluation* on demand, by
 
 ## Status
 
-Epic E0 (foundation) is in progress; the knowledge base (#9) and the API key (#10) are done. The test set (#11) is in `evaluation/testset.toml`, the evaluation script (#12) in `evaluation/`. Spike #14 is done: the whole knowledge base goes into the context (ADR-009). Balu's system prompt (#15) is in `app/dogbot/balu.md`. The grading is spot-checked (#13), and the evaluation job fails below target (#21). The agent core (#16) is in `app/dogbot/agent.py`; the evaluation uses it. The chat API (#17) is in `app/dogbot/api.py`, its limits (#24) in `app/dogbot/limits.py`.
+Epic E0 (foundation) is in progress; the knowledge base (#9) and the API key (#10) are done. The test set (#11) is in `evaluation/testset.toml`, the evaluation script (#12) in `evaluation/`. Spike #14 is done: the whole knowledge base goes into the context (ADR-009). Balu's system prompt (#15) is in `app/dogbot/balu.md`. The grading is spot-checked (#13), and the evaluation job fails below target (#21). The agent core (#16) is in `app/dogbot/agent.py`; the evaluation uses it. The chat API (#17) is in `app/dogbot/api.py`, its limits (#24) in `app/dogbot/limits.py`. The container image (`Dockerfile`, #26) is published to `ghcr.io/kemperfekt/dogbot` from `main`.

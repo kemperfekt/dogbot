@@ -1,0 +1,74 @@
+name: Image
+
+# Container image (story 5.2, ADR-007): every pull request builds the image and
+# smoke-tests it as fruehlux runs it (non-root, read-only root file system,
+# GET /healthz). Every push to main also publishes it to
+# ghcr.io/kemperfekt/dogbot with two immutable tags (docs/deployment/requirements.md):
+# sha-<commit> and main-<YYYYMMDDHHMMSS>-<short sha>, the timestamp being the
+# commit time in UTC. A tag that already exists is never overwritten. Uses the
+# Docker CLI of the runner only; no third-party actions besides checkout.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: image-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  image:
+    name: Image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build
+        run: docker build --pull -t dogbot:ci .
+
+      - name: Smoke test (non-root, read-only, health check)
+        run: |
+          docker run -d --name dogbot --read-only --tmpfs /tmp:size=64m \
+            --user 10001:10001 --memory 256m -p 8000:8000 dogbot:ci
+          for i in $(seq 1 20); do
+            if curl -fsS http://localhost:8000/healthz; then echo; break; fi
+            sleep 1
+          done
+          curl -fsS http://localhost:8000/healthz
+          status=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8000/chat -d '{}')
+          test "$status" = 400
+          docker stats --no-stream --format 'Memory: {{.MemUsage}}' dogbot
+          docker rm -f dogbot
+
+      - name: Publish
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+          SHA: ${{ github.sha }}
+        run: |
+          stamp=$(TZ=UTC git log -1 --format=%cd --date=format-local:%Y%m%d%H%M%S "$SHA")
+          tags="sha-$SHA main-$stamp-${SHA::7}"
+          echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+          for tag in $tags; do
+            if docker manifest inspect "$IMAGE:$tag" >/dev/null 2>&1; then
+              echo "::notice title=Image::$IMAGE:$tag exists, not overwritten"
+              continue
+            fi
+            docker tag dogbot:ci "$IMAGE:$tag"
+            docker push -q "$IMAGE:$tag"
+            echo "::notice title=Image::pushed $IMAGE:$tag"
+          done
+          docker logout ghcr.io

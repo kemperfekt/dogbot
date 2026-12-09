@@ -15,7 +15,7 @@ DogBot shares some building blocks with other projects by the same author, [frue
 | Single check entry point | `tools/check.sh` | fruehlux | adapted | Runs ruff, pytest and commit hygiene instead of the Terraform checks. |
 | Local hooks | `.pre-commit-config.yaml` | Klarflux | adapted | As in fruehlux: hooks call `tools/check.sh` instead of single tools; no personal data scan. |
 | Secret scan | `.github/workflows/ci.yml`, job *Secret scan* | Klarflux | adapted | gitleaks without the personal data denylist; DogBot handles no personal data in the repository. |
-| Dependency updates | `.github/dependabot.yml` | Klarflux | adapted | uv and GitHub Actions; grouped weekly per ecosystem (fruehlux ADR-0016 §3.4). No automatic merge: Philipp merges every pull request. |
+| Dependency updates | `.github/dependabot.yml` | Klarflux | adapted | uv, GitHub Actions and the Docker base image; grouped weekly per ecosystem (fruehlux ADR-0016 §3.4). No automatic merge: Philipp merges every pull request. |
 | Pinned, checksum-verified check tools | `tools/install_tools.sh`, `tools/tool-versions.env` | fruehlux | adapted | Trivy only; same version and checksum as fruehlux. |
 | Dependency vulnerability scan | `tools/check_dependency_scan.py`, `tests/test_dependency_scan.py`, `tools/check.sh` | fruehlux ADR-0016 §3.2 | adapted | Trivy scans `uv.lock` including development dependencies; high and critical findings fail. Skipped locally without Trivy. |
 | Actions pinned to commit SHAs | `.github/workflows/*.yml`, `tools/check_action_pins.py`, `tests/test_action_pins.py` | fruehlux ADR-0016 §3.2 | – | New in DogBot: a check enforces the pins. Candidate for fruehlux and Klarflux, which pin by tag so far. |

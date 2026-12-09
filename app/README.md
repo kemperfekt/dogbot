@@ -13,7 +13,7 @@ The V3 application: agent core (story 2.3) and chat API (story 2.4).
 | `dogbot/limits.py` | Basic protection (story 4.3, #24): message at most 1,000 characters, body at most 8 KiB, 6 messages per minute and 40 per hour per client IP, 20 messages per conversation, 300 messages per day for the instance. Counters are in memory and reset on restart. |
 | `dogbot/openai_api.py` | Minimal Responses API client with retries, standard library only. |
 
-Run locally (needs `OPENAI_API_KEY`): `uv run uvicorn dogbot.api:app --port 8000`.
+Run locally (needs `OPENAI_API_KEY`): `uv run uvicorn dogbot.api:app --port 8000`. The container image (`Dockerfile` in the repository root) runs the same command as user 10001 on a read-only file system; the workflow *Image* builds and smoke-tests it and publishes it from `main`.
 
 `tools/check_imports.py` (run by `tools/check.sh`) allows only the standard library and approved packages here; agent frameworks and state-machine libraries fail (ADR-002).
 
