@@ -1,24 +1,25 @@
-"""The Balu under test: baseline prompt with the whole knowledge base in context (ADR-009).
+"""The Balu under test: system prompt (#15) with the whole knowledge base in context (ADR-009).
 
 Replaced by the agent core (#16) once it exists; the interface stays `answer(history)`.
 """
 
 import hashlib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import cached_property
+
+from dogbot import prompt as balu_prompt
 
 from . import knowledge
 from .cost import Usage
 from .openai_api import Client, output_text
-from .prompts import BALU, BALU_NAME
 
 
 @dataclass
 class Balu:
     model: str = "gpt-5.4-mini"
     reasoning: str = "low"
-    prompt: str = BALU
-    prompt_name: str = BALU_NAME
+    prompt: str = field(default_factory=balu_prompt.system_prompt)
+    prompt_name: str = balu_prompt.NAME
 
     @cached_property
     def instructions(self) -> str:
