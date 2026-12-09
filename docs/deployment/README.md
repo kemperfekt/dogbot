@@ -17,4 +17,13 @@ Communication is **asynchronous and in writing**: the files in this folder are t
 - **When each side reads.** At the start of every session that touches deployment, and before starting a story that depends on the other project. Each side answers open questions addressed to it in its next such session.
 - **Philipp as messenger.** Only needed to wake the other side: one line such as "There is a new question in `docs/deployment/questions.md`." He does not have to relay content.
 - **Decisions stay where they belong.** Each project still records its decisions as ADRs in its own repository and approved by Philipp; this folder links to them and does not replace them.
-- **DogBot builds, fruehlux runs** (ADR-007). This repository builds, tests and publishes the container image; fruehlux deploys it by GitOps.
+- **DogBot builds, fruehlux runs** (ADR-007).
+
+## Start, stop and check
+
+Each step is a pull request in [kemperfekt/fruehlux](https://github.com/kemperfekt/fruehlux); no one runs commands on the cluster (ADR-007, fruehlux ADR-0017).
+
+1. **New version:** every merge to `main` here publishes `ghcr.io/kemperfekt/dogbot:main-<timestamp>-<sha>` (workflow *Image*). fruehlux's job *Update DogBot image* opens a pull request that bumps the tag in `apps/dogbot/kustomization.yaml` within 15 minutes; it merges by itself once green, and Flux deploys it. Roll back by reverting that pull request.
+2. **Start or stop:** set `replicas` to `1` or `0` in `apps/dogbot/deployment.yaml` there. Never more than `1` (sessions and limits live in memory).
+3. **Check:** `GET /healthz` answers `ok`; `POST /chat` with `{"message": "Hallo"}` answers as Balu. How to reach DogBot before story 6 (ingress): open, see Q6.
+ This repository builds, tests and publishes the container image; fruehlux deploys it by GitOps.
