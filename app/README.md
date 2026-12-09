@@ -8,7 +8,11 @@ The V3 application: agent core (story 2.3) and chat API (story 2.4).
 | `dogbot/prompt.py` | Loads the prompt; `NAME` is its version label in evaluation reports. |
 | `dogbot/agent.py` | Agent core (story 2.3, #16): one call to the OpenAI Responses API per message, with the system prompt, the whole knowledge base (ADR-009) and the conversation history. The caller owns the history (ADR-002). |
 | `dogbot/knowledge.py` | Reads `knowledge/` as one text for the context. |
+| `dogbot/api.py` | Chat API (story 2.4, #17), Starlette: `POST /chat` with `{"message", "session_id"}` returns `{"session_id", "answer"}`; without `session_id` a new conversation starts. `GET /healthz` answers `ok` without calling the model. |
+| `dogbot/sessions.py` | Sessions in memory: only the history per session (ADR-002), kept on the server so that clients cannot forge Balu's answers. At most 500 sessions, idle ones expire after one hour; a restart ends running conversations. |
 | `dogbot/openai_api.py` | Minimal Responses API client with retries, standard library only. |
+
+Run locally (needs `OPENAI_API_KEY`): `uv run uvicorn dogbot.api:app --port 8000`.
 
 `tools/check_imports.py` (run by `tools/check.sh`) allows only the standard library and approved packages here; agent frameworks and state-machine libraries fail (ADR-002).
 

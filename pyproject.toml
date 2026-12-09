@@ -5,10 +5,14 @@ description = "DogBot V3: Balu explains a dog's behaviour from the dog's point o
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "starlette>=1.10.0",
+    "uvicorn>=0.56.0",
+]
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.18.1",
     "openpyxl>=3.1.5",
     "pytest>=8",
     "ruff>=0.8",
