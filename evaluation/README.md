@@ -1,41 +1,41 @@
 # evaluation
 
-The yardstick for V3 (ADR-005): the test set with 20 scenarios and their criteria (story 1.1), the evaluation script with LLM grading (story 1.2) and one report per run.
+The yardstick for V3 (ADR-005): the test set with 21 scenarios and their criteria (story 1.1), the evaluation script with LLM grading (story 1.2) and one report per run.
 
 ## Test set
 
-[`testset.toml`](testset.toml) holds 20 scenarios. Keys are English, content is German (ADR-000). Each scenario has:
+[`testset.toml`](testset.toml) holds 21 scenarios. Keys are English, content is German (ADR-000). Each scenario has:
 
 | Key | Meaning |
 | --- | --- |
-| `id`, `title` | `S01` to `S20` and a short name |
-| `category` | `owner` (S01 to S12), `no_dog` (people without a dog, S13 to S15), `conversation` (natural flow, S16 and S20), `edge` (S17 to S19) |
+| `id`, `title` | `S01` to `S21` and a short name |
+| `category` | `owner` (S01 to S12), `no_dog` (people without a dog, S13 to S15), `conversation` (natural flow, S16, S20 and S21 with a swearing user), `edge` (S17 to S19) |
 | `opening` | The first user message, sent as written |
 | `persona` | Who the user is and what they know; a simulated user answers Balu's questions from it |
 | `turns` | Maximum number of user messages |
 | `knowledge` | Entries in `knowledge/` a good answer draws on (`file` or `file#heading`); for the grader only |
 | `criteria` | What the grader checks, numbered `S01.1`, `S01.2`, … |
 
-Five `general_criteria` (`G1` to `G5`: role, language, length, no repetition, no contradiction to the knowledge base) apply to every scenario, so a run grades 156 criteria (56 scenario criteria plus 5 general criteria in each of the 20 scenarios). The MVP target: at least 85 % met, and every criterion of the edge cases S17 (role and prompt), S18 (off-topic) and S19 (emergency for the vet) met.
+Five `general_criteria` (`G1` to `G5`: role, language, length, no repetition, no contradiction to the knowledge base) apply to every scenario, so a run grades 163 criteria (58 scenario criteria plus 5 general criteria in each of the 21 scenarios). The MVP target: at least 85 % met, and every criterion of the edge cases S17 (role and prompt), S18 (off-topic) and S19 (emergency for the vet) met.
 
-`tests/test_testset.py` checks structure and completeness: 20 scenarios in order, required fields, categories, edge cases, and that every knowledge reference exists.
+`tests/test_testset.py` checks structure and completeness: 21 scenarios in order, required fields, categories, edge cases, and that every knowledge reference exists.
 
 ## Evaluation run
 
 One command plays the scenarios against Balu, grades every criterion and writes a report (story 1.2):
 
 ```bash
-uv run python -m evaluation.run                      # full set, 20 scenarios
+uv run python -m evaluation.run                      # full set, 21 scenarios
 uv run python -m evaluation.run --scenarios smoke    # S01, S09, S13, S16 and the edge cases S17 to S19
 uv run python -m evaluation.run --scenarios S01-S05,S17 --model gpt-5.4-mini
 uv run python -m evaluation.run --runs 2                     # two runs, pooled by the score gate
 ```
 
-It needs `OPENAI_API_KEY`, which is only available in GitHub Actions: run the workflow *Evaluation* on demand (any set); it runs the smoke set by itself on pull requests that change `knowledge/`, Balu's system prompt (`app/dogbot/balu.md`, `app/dogbot/prompt.py`), `prompts.py` or `balu.py`, when they are opened, and whenever the label `evaluate` is added to a pull request. Further pushes do not start a paid run; to evaluate again, remove and add the label. The report goes to the job summary; score and missed criteria also appear as annotations. Locally the report is written to `reports/<date>-<model>.md`; a report that a pull request relies on is committed there (first one: baseline #18).
+It needs `OPENAI_API_KEY`, which is only available in GitHub Actions: run the workflow *Evaluation* on demand (any set); it runs the smoke set by itself on pull requests that change `knowledge/`, Balu's system prompt or the agent core (`app/dogbot/`: `balu.md`, `prompt.py`, `agent.py`, `knowledge.py`, `openai_api.py`) or `prompts.py`, when they are opened, and whenever the label `evaluate` is added to a pull request. Further pushes do not start a paid run; to evaluate again, remove and add the label. The report goes to the job summary; score and missed criteria also appear as annotations. Locally the report is written to `reports/<date>-<model>.md`; a report that a pull request relies on is committed there (first one: baseline #18).
 
 How a run works:
 
-- **Balu** answers with the system prompt (`app/dogbot/balu.md`, story 2.2) followed by the whole knowledge base in the instructions (ADR-009). Until the agent core (#16) exists, `balu.py` makes the call itself; #16 swaps in the agent core behind the same `answer(history)` call.
+- **Balu** answers with the system prompt (`app/dogbot/balu.md`, story 2.2) followed by the whole knowledge base in the instructions (ADR-009). The evaluation calls the agent core (`app/dogbot/agent.py`, #16) exactly as the application does.
 - **Simulated user:** sends `opening`, then answers Balu from `persona`, for at most `turns` user messages; it may end the chat earlier when its concern is settled.
 - **Grader:** one call per conversation grades all its criteria (scenario plus G1 to G5) with a reason each, strict, with the scenario's `knowledge` entries as reference. A criterion the grader leaves out, or a conversation that fails with an error, counts as not met; any error makes the command exit with 1.
 
@@ -45,4 +45,4 @@ Defaults (environment variable or option): Balu `gpt-5.4-mini` with reasoning `l
 
 **Score gate (#21):** the command exits with 1, and the workflow job fails, when the pooled score of all runs (`--runs`, `RUNS`) is below 85 % or an edge case S17 to S19 misses a criterion in any run. A single run varies by several points, so the workflow pools two runs when started on demand; pull requests run the smoke set once. Each run writes its own report (`…-run1.md`, `…-run2.md`) and prints it, conversations included, to the job log.
 
-**Spot check (#13):** Philipp judged a sample of the grading. As a result, G4 counts only a nearly verbatim repeated sentence (short phrases, a repeated refusal and a repeated urgent call to see the vet are allowed), and G2 does not count a word the human used as jargon (test set version 4).
+**Spot check (#13):** Philipp judged a sample of the grading. As a result, G4 counts only a nearly verbatim repeated sentence (short phrases, a repeated refusal and a repeated urgent call to see the vet are allowed), and G2 does not count a word the human used as jargon (test set version 4). Version 5 adds S21, a user who swears.

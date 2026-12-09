@@ -28,10 +28,12 @@ on:
     types: [opened, reopened, labeled]
     paths:
       - knowledge/**
+      - app/dogbot/agent.py
       - app/dogbot/balu.md
+      - app/dogbot/knowledge.py
+      - app/dogbot/openai_api.py
       - app/dogbot/prompt.py
       - evaluation/prompts.py
-      - evaluation/balu.py
       - .github/workflows/evaluation.yml
 
 permissions:

@@ -13,9 +13,10 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
 
-from .balu import Balu
+from dogbot.agent import Agent
+from dogbot.openai_api import BUDGET_CODES, Client, create_response
+
 from .conversation import play
-from .openai_api import BUDGET_CODES, Client, create_response
 from .report import Run, gate, headline, markdown
 
 TESTSET = Path("evaluation/testset.toml")
@@ -49,7 +50,7 @@ def commit() -> str:
 def evaluate(args: argparse.Namespace, client: Client = create_response) -> Run:
     testset = tomllib.loads(TESTSET.read_text(encoding="utf-8"))
     scenarios = select(testset["scenario"], args.scenarios)
-    balu = Balu(model=args.model, reasoning=args.reasoning)
+    balu = Agent(model=args.model, reasoning=args.reasoning)
     general = testset["general_criteria"]
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         results = list(

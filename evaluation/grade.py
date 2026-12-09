@@ -2,9 +2,10 @@
 
 import json
 
+from dogbot.openai_api import Client, output_text
+
 from . import knowledge
 from .cost import Usage
-from .openai_api import Client, output_text
 from .prompts import GRADER
 
 SCHEMA = {

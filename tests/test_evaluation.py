@@ -7,7 +7,6 @@ from pathlib import Path
 import pytest
 
 from evaluation import knowledge, run
-from evaluation.balu import Balu
 from evaluation.cost import Usage
 from evaluation.prompts import END
 
@@ -63,9 +62,9 @@ def test_report_states_date_model_prompt_version_and_score(tmp_path: Path) -> No
     assert code == 1  # score met, but the edge cases fail the gate
     assert re.search(r"\| Date \(UTC\) \| \d{4}-\d\d-\d\d \d\d:\d\d \|", report)
     assert "| Model | gpt-5.4-mini (reasoning low) |" in report
-    assert re.search(r"\| Prompt version \| balu-v5@[0-9a-f]{8} \|", report)
-    # 156 criteria, G3 missed in each of the 20 scenarios.
-    assert "| **Score** | **87.2%** (136 of 156 criteria met; target 85%: met) |" in report
+    assert re.search(r"\| Prompt version \| balu-v6@[0-9a-f]{8} \|", report)
+    # 163 criteria, G3 missed in each of the 21 scenarios.
+    assert "| **Score** | **87.1%** (142 of 163 criteria met; target 85%: met) |" in report
     assert "| Edge cases S17 to S19 | fail |" in report
     assert "- **G3** (S17): ok" in report
 
@@ -109,11 +108,6 @@ def test_cost_uses_cached_tokens_and_marks_unknown_models() -> None:
     assert usage.cost("unknown-model") is None
 
 
-def test_prompt_version_changes_with_prompt_or_knowledge() -> None:
-    assert Balu().prompt_version == Balu().prompt_version
-    assert Balu().prompt_version != Balu(prompt="anders").prompt_version
-
-
 def test_knowledge_entry_reads_files_and_headings() -> None:
     assert knowledge.entry("instincts.md#Jagdinstinkt").startswith("## Jagdinstinkt")
     assert knowledge.entry("instincts.md").startswith("#")
@@ -141,7 +135,7 @@ def test_budget_429_is_not_retried(monkeypatch: pytest.MonkeyPatch) -> None:
     import io
     import urllib.error
 
-    from evaluation import openai_api
+    from dogbot import openai_api
 
     calls = []
 

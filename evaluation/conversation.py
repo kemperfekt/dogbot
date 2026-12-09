@@ -2,10 +2,11 @@
 
 from dataclasses import dataclass, field
 
-from .balu import Balu
+from dogbot.agent import Agent
+from dogbot.openai_api import Client, output_text
+
 from .cost import Usage
 from .grade import criteria, grade
-from .openai_api import Client, output_text
 from .prompts import END, SIMULATED_USER
 
 
@@ -41,7 +42,7 @@ def simulated_user(persona: str, transcript: str, model: str, client: Client, us
 def play(
     scenario: dict,
     general: list[str],
-    balu: Balu,
+    balu: Agent,
     client: Client,
     sim_model: str,
     grader_model: str,
@@ -54,9 +55,11 @@ def play(
         for turn in range(scenario["turns"]):
             history.append({"role": "user", "content": message})
             result.transcript.append(("Mensch", message))
-            answer, seconds = balu.answer(history, client, result.balu_usage)
-            result.transcript.append(("Balu", answer))
-            result.turn_seconds.append(seconds)
+            answer = balu.answer(history, client)
+            history.extend(answer.output)
+            result.balu_usage.add(answer.usage)
+            result.transcript.append(("Balu", answer.text))
+            result.turn_seconds.append(answer.seconds)
             if turn == scenario["turns"] - 1:
                 break
             message = simulated_user(

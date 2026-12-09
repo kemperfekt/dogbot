@@ -1,26 +1,9 @@
-"""The knowledge base as one text for the context (ADR-009) and for the grader."""
+"""Knowledge entries for the grader; the full text for Balu lives in `dogbot.knowledge`."""
 
 import re
 from pathlib import Path
 
-KNOWLEDGE = Path("knowledge")
-FILES = [
-    "instincts.md",
-    "symptoms.md",
-    "exercises.md",
-    "breed-groups.md",
-    "general.md",
-    "breeds.md",
-]
-COMMENT = re.compile(r"^<!--.*-->\n", flags=re.MULTILINE)
-
-
-def read(file: str, root: Path = KNOWLEDGE) -> str:
-    return COMMENT.sub("", (root / file).read_text(encoding="utf-8")).strip()
-
-
-def full_text(root: Path = KNOWLEDGE) -> str:
-    return "\n\n".join(read(f, root) for f in FILES)
+from dogbot.knowledge import KNOWLEDGE, read
 
 
 def entry(ref: str, root: Path = KNOWLEDGE) -> str:

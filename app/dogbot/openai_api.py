@@ -1,6 +1,6 @@
-"""Minimal client for the OpenAI Responses API, standard library only.
+"""Minimal client for the OpenAI Responses API, standard library only (no SDK, #16).
 
-The SDK decision belongs to the agent core (#16); the evaluation only needs one POST.
+Used by the agent core and the evaluation; one POST per call keeps the image small.
 """
 
 import json
