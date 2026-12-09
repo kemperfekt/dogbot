@@ -28,7 +28,7 @@ def nonempty_texts(values: object) -> bool:
 
 
 def test_has_version_and_general_criteria(testset: dict) -> None:
-    assert testset["version"] == 4
+    assert testset["version"] == 5
     criteria = testset["general_criteria"]
     assert criteria and nonempty_texts(criteria)
     assert len(set(criteria)) == len(criteria)
@@ -36,7 +36,7 @@ def test_has_version_and_general_criteria(testset: dict) -> None:
 
 def test_has_twenty_scenarios_numbered_in_order(testset: dict) -> None:
     ids = [s["id"] for s in testset["scenario"]]
-    assert ids == [f"S{n:02d}" for n in range(1, 21)]
+    assert ids == [f"S{n:02d}" for n in range(1, 22)]
 
 
 def test_every_scenario_is_complete(testset: dict) -> None:
