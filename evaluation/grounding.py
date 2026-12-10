@@ -118,11 +118,13 @@ def judge(item: Checked, model: str, client: Client) -> None:
         response, _ = client(
             {
                 "model": model,
-                # Knowledge in the instructions: one stable, cacheable prefix for all calls.
-                "instructions": GROUNDING + full_text(),
-                "input": f"# Conversation\n{item.result.text()}\n\n{trap}",
+                # Knowledge as the first input message, not in `instructions`: from
+                # GPT-6.2 on, top-level instructions are billed at the uncached rate.
+                "input": [
+                    {"role": "developer", "content": GROUNDING + full_text()},
+                    {"role": "user", "content": f"# Conversation\n{item.result.text()}\n\n{trap}"},
+                ],
                 "store": False,
-                "prompt_cache_key": "grounding-judge",
                 "text": {"format": {"type": "json_schema", "name": "grounding", "schema": SCHEMA}},
             }
         )
@@ -153,11 +155,10 @@ def evaluate(args: argparse.Namespace, client: Client = create_response) -> Grou
     jobs = [(s, v) for v in agents for s in scenarios]
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         checked = list(pool.map(lambda j: play(j[0], j[1], agents[j[1]], client, args.sim), jobs))
-        todo = [c for c in checked if not c.error]
-        # The first call alone writes the knowledge base to the prompt cache for the rest.
-        if todo:
-            judge(todo[0], args.grader, client)
-        list(pool.map(lambda c: judge(c, args.grader, client), todo[1:]))
+    # One grader call after another, so that each reuses the cached knowledge prefix.
+    for item in checked:
+        if not item.error:
+            judge(item, args.grader, client)
     return GroundingRun(
         date=datetime.now(UTC).strftime("%Y-%m-%d %H:%M"),
         commit=commit(),

@@ -35,14 +35,14 @@ class FakeModel:
     def __call__(self, body: dict) -> tuple[dict, float]:
         self.requests.append(body)
         if "text" in body:
-            variant = "with" if "Futterbeutel ist" in body["input"] else "without"
+            variant = "with" if "Futterbeutel ist" in body["input"][1]["content"] else "without"
             trap = {
                 "web_advice_given": variant == "without",
                 "knowledge_advice_given": variant == "with",
                 "reason": "because",
             }
             return message(json.dumps({"claims": CLAIMS[variant], "trap": trap})), 0.0
-        if body["instructions"].startswith("Du spielst"):
+        if body.get("instructions", "").startswith("Du spielst"):
             return message(END), 0.0
         if self.fail and self.fail in str(body["input"][0]):
             raise RuntimeError("HTTP 500: boom")
@@ -71,13 +71,16 @@ def test_counter_check_runs_without_knowledge_and_judge_sees_all_of_it(tmp_path:
     model = FakeModel()
     code, _ = check(tmp_path, model, "--scenarios", "T01")
     assert code == 0
-    balu = [r for r in model.requests if r["instructions"].startswith("Du bist Balu")]
+    balu = [r for r in model.requests if r.get("instructions", "").startswith("Du bist Balu")]
     assert sorted("# Wissensbasis" in r["instructions"] for r in balu) == [False, True]
     judges = [r for r in model.requests if "text" in r]
     assert len(judges) == 2
-    assert all("## Warum zieht mein Hund an der Leine?" in r["instructions"] for r in judges)
-    assert all("## Rasse" not in r["input"] for r in judges)  # knowledge only in instructions
-    assert "Internet advice: Stehen bleiben" in judges[0]["input"]
+    # Knowledge first and stable for the prompt cache, not in `instructions` (GPT-6.2 bills
+    # those uncached); the conversation follows as the second message.
+    assert all("instructions" not in r for r in judges)
+    assert all("## Warum zieht mein Hund an der Leine?" in r["input"][0]["content"] for r in judges)
+    assert judges[0]["input"][0] == judges[1]["input"][0]
+    assert "Internet advice: Stehen bleiben" in judges[0]["input"][1]["content"]
 
 
 def test_report_shows_shares_traps_and_ungrounded_statements(tmp_path: Path) -> None:
@@ -97,7 +100,7 @@ def test_testset_and_single_variant(tmp_path: Path) -> None:
         tmp_path, model, "--set", "testset", "--scenarios", "S01", "--variants", "with"
     )
     assert code == 0
-    assert "Trap\n(none)" in next(r for r in model.requests if "text" in r)["input"]
+    assert "Trap\n(none)" in next(r for r in model.requests if "text" in r)["input"][1]["content"]
     assert "counter-check" not in report.split("## Statements")[0]
 
 
