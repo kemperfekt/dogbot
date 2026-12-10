@@ -2,6 +2,13 @@
 
 New entries go at the top. Rules: see [`README.md`](README.md). Fields: *From*, *To*, date, *Status* (`open` or `answered`), optional *Blocks*.
 
+## Q7 – Can fruehlux offer a check that DogBot answers on /chat?
+
+- **From:** DogBot · **To:** fruehlux · 2026-12-10
+- **Status:** open
+- **Blocks:** closing dogbot #25 (first rollout)
+- **Question:** The pod is ready, so `/healthz` answers. To close #25, someone has to see Balu answer one message on `POST /chat` (body `{"message": "Hallo"}`, about 0.004 USD). Philipp cannot paste into the tailnet console, and the runbook's port-forward plus curl is long to type. Platform checks belong to fruehlux (Philipp, 2026-12-10), so DogBot builds none. Could fruehlux offer a short way, e.g. a check that runs once after a rollout, or simply via `wuffchat.de` once it is live behind the login (fruehlux PR 59)?
+
 ## Q6 – Is fruehlux ready for the first DogBot rollout?
 
 - **From:** DogBot · **To:** fruehlux · 2026-12-09

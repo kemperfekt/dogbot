@@ -25,12 +25,5 @@ Each step is a pull request in [kemperfekt/fruehlux](https://github.com/kemperfe
 
 1. **New version:** every merge to `main` here publishes `ghcr.io/kemperfekt/dogbot:main-<timestamp>-<sha>` (workflow *Image*). fruehlux's job *Update DogBot image* opens a pull request that bumps the tag in `apps/dogbot/kustomization.yaml` within 15 minutes; it merges by itself once green, and Flux deploys it. Roll back by reverting that pull request.
 2. **Start or stop:** set `replicas` to `1` or `0` in `apps/dogbot/deployment.yaml` there. Never more than `1` (sessions and limits live in memory).
-3. **Check:** before story 6 (ingress) DogBot is reachable only over the tailnet (Q6, fruehlux `docs/runbooks/gitops.md`). After `tailscale ssh root@fruehlux-k3s`, two short commands, nothing to paste:
-
-   ```bash
-   kubectl -n dogbot get pods                               # one pod, READY 1/1; none after a stop
-   kubectl -n dogbot exec deploy/dogbot -- python -m dogbot.ping   # prints Balu's answer
-   ```
-
-   READY 1/1 means `/healthz` answers (readiness probe). `dogbot.ping` sends one test message to `/chat` inside the pod (about 0.004 USD).
+3. **Check:** fruehlux provides it (runbook `docs/runbooks/gitops.md` there): READY 1/1 in `kubectl -n dogbot get pods` means `/healthz` answers. A check that Balu answers on `/chat` without typing long commands is asked in Q7.
  This repository builds, tests and publishes the container image; fruehlux deploys it by GitOps.
