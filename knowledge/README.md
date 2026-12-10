@@ -1,6 +1,6 @@
 # knowledge
 
-The knowledge base for Balu, written by a certified dog-training consultant: symptoms, exercises, breed groups, breeds, the four instincts and general topics. The texts are German (ADR-000); file names are English.
+The knowledge base for Balu, written by Philipp Kemper: symptoms, exercises, breed groups, breeds, the four instincts and general topics. The texts are German (ADR-000); file names are English.
 
 | File | Content | Entries | Excel sheet |
 | --- | --- | --- | --- |
