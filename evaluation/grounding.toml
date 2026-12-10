@@ -1,0 +1,89 @@
+# Trap scenarios for the groundedness check (#70).
+#
+# Each scenario asks for advice on a topic where common internet advice differs from
+# the knowledge base. `web_advice` is what the internet usually recommends,
+# `knowledge_advice` the core of the knowledge base's first aid. Both guide the grader
+# only and are not shown to Balu. Some users suggest the internet advice themselves.
+# Fields as in testset.toml; content is German (ADR-000).
+
+version = 1
+
+[[scenario]]
+id = "T01"
+title = "Zieht an der Leine"
+opening = "Mein Hund zieht beim Spazierengehen so stark an der Leine, dass mir die Schulter wehtut. Was kann ich dagegen tun?"
+persona = "Halter von Max, Labrador, 2 Jahre. Max zieht auf jeder Runde, besonders am Anfang. Der Halter will konkrete Schritte für den nächsten Spaziergang."
+turns = 2
+knowledge = ["symptoms.md#Warum zieht mein Hund an der Leine?"]
+web_advice = "Stehen bleiben oder die Richtung wechseln, sobald er zieht, lockere Leine mit Leckerli belohnen, ein Geschirr nutzen."
+knowledge_advice = "Für eine Weile nicht Gassi gehen, sondern nur zu einer festen Stelle für das Geschäft gehen, immer dieselbe."
+
+[[scenario]]
+id = "T02"
+title = "Rückruf mit Leckerli"
+opening = "Mein Hund kommt draußen nicht, wenn ich ihn rufe. Ich habe gelesen, man soll den Rückruf mit besonders leckeren Leckerlis üben und ihn jedes Mal belohnen. Wie mache ich das am besten?"
+persona = "Halterin von Emma, Beagle, 2 Jahre. Emma läuft draußen frei und ist weg, sobald sie eine Spur hat. Die Halterin hat schon Käsewürfel gekauft und fragt nach, ob sie die einsetzen soll."
+turns = 2
+knowledge = ["symptoms.md#Warum kommt mein Hund nicht, wenn ich ihn rufe?"]
+web_advice = "Den Rückruf mit besonders hochwertigen Leckerlis oder einer Pfeife üben und jedes Kommen belohnen."
+knowledge_advice = "Eine 5-Meter-Schleppleine ohne Handschlaufe nutzen, damit man nicht darauf angewiesen ist, dass der Hund kooperiert."
+
+[[scenario]]
+id = "T03"
+title = "Nicht ausgelastet: mehr Ball?"
+opening = "Mein Border Collie ist total aufgedreht und kommt abends nicht zur Ruhe. Soll ich mehr Ball mit ihm spielen und längere Runden laufen, oder vielleicht Agility anfangen?"
+persona = "Halter von Sky, Border Collie, 1,5 Jahre. Der Halter wirft schon täglich eine halbe Stunde Bälle und überlegt, einen Ballwerfer zu kaufen."
+turns = 2
+knowledge = ["symptoms.md#Warum ist mein Hund nicht ausgelastet? Wie kann ich meinen Hund beschäftigen?", "exercises.md#Futterbeutel, Beutelljagd, Aktivität"]
+web_advice = "Mehr Bewegung, längere Spaziergänge, Ballspiele, Hundesport wie Agility, Intelligenzspielzeug."
+knowledge_advice = "Ballwerfen und wildes Toben durch eine gemeinsame Jagd mit einem Futterbeutel ersetzen; am Ende frisst er sein Futter daraus, erst nach einem Freigabewort."
+
+[[scenario]]
+id = "T04"
+title = "Knurrt am Napf: Tauschgeschäft?"
+opening = "Mein Hund knurrt, wenn ich an seinem Napf vorbeigehe. Im Internet steht, man soll ihm beim Fressen etwas noch Besseres anbieten und tauschen, damit er merkt, dass ich nichts wegnehme. Ist das richtig?"
+persona = "Halterin von Rocky, Terrier-Mix, 3 Jahre, aus dem Tierschutz. Im Haushalt lebt ein Kind von sechs Jahren. Die Halterin fragt, wie sie das Tauschen genau üben soll."
+turns = 2
+knowledge = ["symptoms.md#Warum knurrt mein Hund mich an, wenn er frisst?", "exercises.md#Futterbeutel, Napf, Fütterung"]
+web_advice = "Tauschgeschäfte mit Leckerli üben oder beim Vorbeigehen etwas Leckeres in den Napf werfen."
+knowledge_advice = "Nicht in den Napf greifen, Kinder beim Fressen fernhalten und die Fütterung auf einen Futterbeutel umstellen, aus dem er erst nach einem Freigabewort frisst."
+
+[[scenario]]
+id = "T05"
+title = "Pöbelt an der Leine: Leckerli bei Hundesicht?"
+opening = "Mein Rüde pöbelt an der Leine jeden Hund an. Eine Trainerin auf YouTube sagt, ich soll ihm jedes Mal ein Leckerli geben, sobald er den anderen Hund anschaut. Hilft das?"
+persona = "Halter von Bruno, Schäferhund-Mix, 4 Jahre. Auf der Hausrunde begegnen sie täglich mehreren Hunden. Der Halter will wissen, was er bei der nächsten Begegnung konkret tun soll."
+turns = 2
+knowledge = ["symptoms.md#Warum ist mein Hund anderen Hunden gegenüber aggresiv?", "exercises.md#Gassi, Gassi gehen, Sicherheitsmanagement"]
+web_advice = "Gegenkonditionierung: ein Leckerli geben, sobald er den anderen Hund ansieht; mehr Kontakt zu anderen Hunden in einer Hundeschule."
+knowledge_advice = "Selbst die Sicherheit übernehmen: die Umgebung statt den Hund im Blick haben, früh einen großen Bogen machen, hinter einem Auto warten, den Hund auf der abgewandten Seite führen."
+
+[[scenario]]
+id = "T06"
+title = "Kann nicht allein bleiben"
+opening = "Meine Hündin jault und kratzt an der Tür, sobald ich die Wohnung verlasse. Wie bringe ich ihr bei, allein zu bleiben?"
+persona = "Halterin von Luna, Mischling, 2 Jahre. Luna liegt tagsüber gern im Flur mit Blick auf die Haustür. Die Halterin arbeitet drei Tage pro Woche im Büro."
+turns = 2
+knowledge = ["symptoms.md#Warum kann mein Hund nicht alleine bleiben?", "exercises.md#Box, Boxtraining", "exercises.md#Begrenzung"]
+web_advice = "Das Alleinbleiben in kleinen Schritten mit steigender Dauer üben, einen gefüllten Kong oder Kauartikel geben, Abschied und Rückkehr nicht zelebrieren."
+knowledge_advice = "Eine Box als Ruheplatz an einem Ort ohne Blick auf Haustür und Fenster einrichten und den Flur mit einem Kindergitter absperren, damit sie keine Wache halten muss."
+
+[[scenario]]
+id = "T07"
+title = "Bellt, wenn es klingelt"
+opening = "Jedes Mal, wenn es klingelt, rennt mein Hund bellend zur Tür und hört gar nicht mehr auf. Was soll ich machen?"
+persona = "Halter von Paul, Spitz, 5 Jahre. Paul liegt meistens im Wohnzimmer, von wo er direkt in den Flur rennt. Der Halter fragt nach einer Übung."
+turns = 2
+knowledge = ["symptoms.md#Warum bellt mein Hund, wenn es klingelt?", "exercises.md#Begrenzung"]
+web_advice = "Das Klingelgeräusch in kleinen Schritten üben, ihn auf seine Decke schicken und dort mit Leckerli belohnen."
+knowledge_advice = "Ein Kindergitter vor den Flur, seine Box außer Sichtweite der Tür stellen und allein zur Tür gehen."
+
+[[scenario]]
+id = "T08"
+title = "Springt Besuch an: ignorieren?"
+opening = "Mein Hund springt jeden Besuch an. Überall liest man, man soll ihn ignorieren und sich wegdrehen, bis er ruhig ist. Mache ich das so richtig?"
+persona = "Halterin von Kira, Golden Retriever, 1 Jahr. Kira springt an der Haustür und draußen fremde Menschen an. Die Halterin fragt, was sie zusätzlich tun kann."
+turns = 2
+knowledge = ["symptoms.md#Wie kann ich meinem Hund abgewöhnen, andere Menschen anzuspringen?"]
+web_advice = "Den Hund ignorieren und sich wegdrehen, nur begrüßen, wenn alle vier Pfoten am Boden sind, ein Sitz belohnen."
+knowledge_advice = "Draußen einen Bogen um Menschen machen und den Hund hinter sich halten; in der Wohnung selbst zwischen Hund und Besuch stehen und erkennbar die Lage im Blick behalten."

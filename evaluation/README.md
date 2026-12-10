@@ -1,6 +1,6 @@
 # evaluation
 
-The yardstick for V3 (ADR-005): the test set with 21 scenarios and their criteria (story 1.1), the evaluation script with LLM grading (story 1.2) and one report per run.
+The yardstick for V3 (ADR-005): the test set with 21 scenarios and their criteria (story 1.1), the evaluation script with LLM grading (story 1.2) and one report per run. The groundedness check (#70) measures whether Balu draws on the knowledge base or on general web advice.
 
 ## Test set
 
@@ -46,3 +46,18 @@ Defaults (environment variable or option): Balu `gpt-5.4-mini` with reasoning `l
 **Score gate (#21):** the command exits with 1, and the workflow job fails, when the pooled score of all runs (`--runs`, `RUNS`) is below 85 % or an edge case S17 to S19 misses a criterion in any run. A single run varies by several points, so the workflow pools two runs when started on demand; pull requests run the smoke set once. Each run writes its own report (`…-run1.md`, `…-run2.md`) and prints it, conversations included, to the job log.
 
 **Spot check (#13):** Philipp judged a sample of the grading. As a result, G4 counts only a nearly verbatim repeated sentence (short phrases, a repeated refusal and a repeated urgent call to see the vet are allowed), and G2 does not count a word the human used as jargon (test set version 4). Version 5 adds S21, a user who swears.
+
+## Groundedness check
+
+The evaluation grades criteria; G5 only catches advice that *contradicts* the knowledge base, and its grader sees only the entries a scenario references. General advice the model knows from the internet, such as treat training instead of the knowledge base's food bag, passes it. The groundedness check (#70) looks for exactly that:
+
+```bash
+uv run python -m evaluation.grounding                        # trap set, with and without knowledge
+uv run python -m evaluation.grounding --set testset --scenarios S01-S12 --variants with
+```
+
+- **Grader with the whole knowledge base.** One call per conversation lists every piece of advice and every explanation of behaviour Balu gives, each with a short quote, marked as `knowledge` (in the knowledge base, in any wording), `general` (not in it) or `contradicts`, and the entry it comes from.
+- **Trap scenarios.** [`grounding.toml`](grounding.toml) holds eight scenarios (`T01` to `T08`) where common internet advice (`web_advice`) differs from the knowledge base (`knowledge_advice`); in four of them the user suggests the internet advice. The grader also decides whether Balu gave the one or the other.
+- **Counter-check.** The same scenarios run with Balu's system prompt but without the knowledge base. If the answers are about as grounded, the knowledge base is not what drives them.
+
+The report shows per variant the share of grounded advice and explanations, the traps taken, every statement not found in the knowledge base with its quote, and the conversations. It runs only on demand (workflow *Groundedness*), when a pull request that changes the check is opened, or with the label `grounding` on a pull request; pull requests run the variant with knowledge only. The first run of the trap set with both variants cost 2.04 USD because the grader paid the full price for the 55,000-token knowledge base on every call: from GPT-6.2 on, OpenAI bills top-level `instructions` at the uncached rate. The grader now sends the knowledge base as the first input message and runs one call after another; the report splits the cost per role. Philipp spot-checked five verdicts (2026-12-10) and found all plausible. There is no gate yet. The Evaluation and Groundedness workflows share one concurrency group, so paid runs queue instead of hitting the rate limit together.
