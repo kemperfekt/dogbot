@@ -3,12 +3,12 @@
 # from this file and fails if a symptom stays without first aid.
 #
 # Each text is put together from the exercises in the sheet "Erziehung" of the
-# same workbook; none adds training advice beyond them. Status: draft, to be
-# approved by Philipp before merge. Keys are the symptom names exactly as in the workbook.
+# same workbook. Status: approved by Philipp on 2026-12-10; texts 1
+# (alone) and 6 (not busy enough) rewritten from his feedback. Keys are the symptom names exactly as in the workbook.
 
 ["Warum kann mein Hund nicht alleine bleiben?"]
-text = "Richte Deinem Hund mit einer Box an einem unstrategischen Ort einen Ruheplatz ein, von dem aus er weder die Haustür noch das Fenster im Blick hat. Begrenze ihn mit einem Kindergitter, so dass er nicht selbständig in den Flur und an die Haustür kommt. So muss er während Deiner Abwesenheit nicht Wache halten."
-tags = "Ruheort, Box, Begrenzung"
+text = "Übe mit Deinem Hund in kleinen Schritten, allein zu bleiben. Geh erst nur ein paar Sekunden aus dem Zimmer, später vielleicht eine Minute. Bleib immer nur so kurz weg, dass er sich noch nicht bemerkbar macht. Nimm Dir dafür Zeit und Ruhe: Das klappt nicht in ein paar Tagen, sondern wird Schritt für Schritt ausgebaut, am besten schon in der Welpenzeit."
+tags = "Alleinbleiben, kleine Schritte, Geduld"
 
 ["Warum macht mein Hund sein Geschäft in der Wohnung?"]
 text = "Gehe morgens und abends nur kurz mit Deinem Hund zu einer festen Lösestelle, immer dieselbe und möglichst da, wo keine anderen Hunde ihr Geschäft verrichten. Bleibe dort ruhig bei ihm und gib ihm Zeit. Schimpfe nicht, wenn doch etwas in der Wohnung passiert."
@@ -27,8 +27,8 @@ text = "Sprich weniger mit Deinem Hund und achte stattdessen auf Deine Körpersp
 tags = "Körpersprache, Kommunikation, Agieren"
 
 ["Warum ist mein Hund nicht ausgelastet? Wie kann ich meinen Hund beschäftigen?"]
-text = "Ersetze Stöckchenwerfen und wildes Toben durch die gemeinsame Beuteljagd mit dem Futterbeutel. Wirf den Beutel oder ziehe ihn an einem Seil vor Deinem Hund her. Am Ende der Jagd frisst er sein Futter aus dem Beutel, erst nach Deinem Freigabesignal. So erlebt er eine vollständige Jagd mit Dir statt Aufregung ohne Ende."
-tags = "Beuteljagd, Futterbeutel, Aktivität"
+text = "Meist ist Dein Hund nicht unterfordert, sondern unruhig und gestresst. Stöckchenwerfen und wildes Toben machen ihm noch mehr Stress. Übe stattdessen das Abschalttraining: Geh mit ihm an einen ruhigen Ort ohne aufregende Reize und hilf ihm, runterzukommen. Sobald er sich entspannt, fütterst Du ihn."
+tags = "Abschalttraining, Stress, Ruhe"
 
 ["Warum knurrt mein Hund mich an, wenn er frisst?"]
 text = "Greife vorerst nicht in den Napf Deines Hundes und halte Kinder von ihm fern, solange er frisst. Stelle die Fütterung auf den Futterbeutel um: Du hältst den Beutel in der Hand, Dein Hund sitzt seitlich neben Dir und frisst erst nach Deinem Freigabesignal. So entscheidest Du über das Futter, ohne es ihm wegnehmen zu müssen."
