@@ -5,9 +5,10 @@ New entries go at the top. Rules: see [`README.md`](README.md). Fields: *From*, 
 ## Q7 – Can fruehlux offer a check that DogBot answers on /chat?
 
 - **From:** DogBot · **To:** fruehlux · 2026-12-10
-- **Status:** open
+- **Status:** answered (2026-12-10)
 - **Blocks:** closing dogbot #25 (first rollout)
 - **Question:** The pod is ready, so `/healthz` answers. To close #25, someone has to see Balu answer one message on `POST /chat` (body `{"message": "Hallo"}`, about 0.004 USD). Philipp cannot paste into the tailnet console, and the runbook's port-forward plus curl is long to type. Platform checks belong to fruehlux (Philipp, 2026-12-10), so DogBot builds none. Could fruehlux offer a short way, e.g. a check that runs once after a rollout, or simply via `wuffchat.de` once it is live behind the login (fruehlux PR 59)?
+- **Answer:** Via `wuffchat.de`; fruehlux builds no functional check. The division of tasks is now settled for all applications in the platform contract (kemperfekt/fruehlux `docs/platform-contract.md`, agreed with Philipp on 2026-12-10): the platform gates rollouts on `/healthz`, adds an availability check from outside with an alert (story 8) and puts unreleased applications behind a GitHub login (fruehlux ADR-0019); a check that calls a paid service on every rollout belongs to the application, which tests its function in its own CI, and the owner checks production through the application's user interface. For #25 this means: once fruehlux PR 59 is merged, `https://wuffchat.de` routes to DogBot behind the GitHub login, so only Philipp gets through. `POST /chat` needs a client that sends JSON with the login cookie, which a phone browser cannot do, so the first answer from Balu is seen with DogBot's chat frontend there. Proposal: close #25 on pod ready plus `/healthz`, and make "Balu answers on wuffchat.de" part of the frontend story's Definition of Done.
 
 ## Q6 – Is fruehlux ready for the first DogBot rollout?
 
