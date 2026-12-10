@@ -4,8 +4,8 @@ name: Groundedness
 # without the knowledge base and lets a grader that sees the whole knowledge base
 # mark every piece of advice as found in it, general, or contradicting it. Calls
 # the OpenAI API and costs money: the first run of the trap set with both variants
-# cost 2.04 USD with parallel grader calls; the grader now runs sequentially to hit
-# the prompt cache. It runs only on demand, when a pull request that changes the
+# cost 2.04 USD because GPT-6.2 bills top-level instructions uncached; the grader
+# now sends the knowledge base as the first input message, one call after another. It runs only on demand, when a pull request that changes the
 # check is opened, and when the label `grounding` is added to a pull request;
 # pull requests run the variant with knowledge only. The report goes to the job
 # summary and the job log. The key is only read from the environment and never
