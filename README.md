@@ -6,6 +6,8 @@ A chat assistant that explains a dog's behaviour from the dog's point of view, b
 
 **Status (November 2026):** V2 is closed; it reflects the state of August 2025. The V2 backend is shut down. V3 is being rebuilt in this repository; see the issues and `docs/adr/`.
 
+**Baseline (December 2026, #18):** Balu's prompt `balu-v7` on `gpt-5.4-mini` meets 88.0 % of the 163 test-set criteria over two runs (target 85 %), and the edge cases S17 to S19 pass in both. In the groundedness check, 76 % of Balu's advice comes from the knowledge base, and he gives web advice in none of the eight trap scenarios. Reports are in [`evaluation/reports/`](evaluation/reports/).
+
 ## Timeline
 
 | Period | Version | What happened |
