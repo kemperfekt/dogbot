@@ -6,16 +6,19 @@ Needs OPENAI_API_KEY in the environment. Answers are not streamed (p95 below 3 s
 POST /chat  {"message": "...", "session_id": "..."}  ->  {"session_id": "...", "answer": "..."}
             Without session_id a new conversation starts.
 GET /healthz  ->  200 "ok", without calling the model.
+GET /  ->  the chat UI (ADR-010), files in `static/`.
 """
 
 import json
 import logging
+from pathlib import Path
 
 from starlette.applications import Starlette
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
-from starlette.responses import JSONResponse, PlainTextResponse
-from starlette.routing import Route
+from starlette.responses import FileResponse, JSONResponse, PlainTextResponse
+from starlette.routing import Mount, Route
+from starlette.staticfiles import StaticFiles
 
 from . import limits
 from .agent import Agent
@@ -23,6 +26,15 @@ from .openai_api import Client, create_response
 from .sessions import Busy, Sessions
 
 log = logging.getLogger("dogbot")
+
+# Chat UI (ADR-010): one static page from the same origin as /chat.
+STATIC = Path(__file__).parent / "static"
+PAGE_HEADERS = {
+    "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; "
+    "form-action 'self'",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+}
 
 
 def error(status: int, message: str) -> JSONResponse:
@@ -94,7 +106,17 @@ def create_app(
     async def healthz(request: Request) -> PlainTextResponse:
         return PlainTextResponse("ok")
 
-    return Starlette(routes=[Route("/chat", chat, methods=["POST"]), Route("/healthz", healthz)])
+    async def page(request: Request) -> FileResponse:
+        return FileResponse(STATIC / "index.html", headers=PAGE_HEADERS)
+
+    return Starlette(
+        routes=[
+            Route("/", page),
+            Route("/chat", chat, methods=["POST"]),
+            Route("/healthz", healthz),
+            Mount("/static", StaticFiles(directory=STATIC), name="static"),
+        ]
+    )
 
 
 def __getattr__(name: str) -> Starlette:
