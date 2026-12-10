@@ -86,6 +86,7 @@ def test_report_shows_shares_traps_and_ungrounded_statements(tmp_path: Path) -> 
     assert "| with knowledge | 100% (2/2) | 0 | 0 | 100% (2/2) | 0/2 | 2/2 |" in report
     assert "| without knowledge (counter-check) | 0% (0/4) | 2 | 2 | - | 2/2 | 0/2 |" in report
     assert "- **T01** (advice, general): Leckerli geben" in report
+    assert "grader 0.0" in report and "(4,000 in, 3,200 cached, 200 out)" in report
     assert "- **T02** (advice, contradicts): Napf wegnehmen – *Y*" in report
     assert "| T01 Zieht an der Leine | 100% (1/1) | no / yes | 0% (0/2) | yes / no |" in report
 

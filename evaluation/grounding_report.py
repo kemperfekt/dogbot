@@ -46,6 +46,19 @@ def cost(run: GroundingRun) -> float | None:
     return None if None in parts else sum(parts)
 
 
+def parts(run: GroundingRun) -> str:
+    """Cost and tokens per role, to see where a run spends (input, cached, output)."""
+    roles = [
+        ("Balu", run.balu_model, total([c.result.balu_usage for c in run.checked])),
+        ("simulated user", run.sim_model, total([c.result.sim_usage for c in run.checked])),
+        ("grader", run.grader_model, total([c.usage for c in run.checked])),
+    ]
+    return "; ".join(
+        f"{name} {usd(u.cost(model))} USD ({u.input:,} in, {u.cached:,} cached, {u.output:,} out)"
+        for name, model, u in roles
+    )
+
+
 def headline(run: GroundingRun) -> str:
     parts = []
     for v, items in by_variant(run).items():
@@ -83,6 +96,7 @@ def markdown(run: GroundingRun) -> str:
         f"| Prompt versions | {versions} |",
         f"| Simulated user / grader | {run.sim_model} / {run.grader_model} |",
         f"| Cost of the run | {usd(cost(run))} USD |",
+        f"| Cost per role | {parts(run)} |",
         f"| Errors | {sum(1 for c in run.checked if c.error)} |",
         "",
         "## Summary",

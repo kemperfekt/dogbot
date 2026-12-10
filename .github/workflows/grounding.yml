@@ -3,8 +3,8 @@ name: Groundedness
 # Groundedness check (#70): plays the trap scenarios (or the test set) with and
 # without the knowledge base and lets a grader that sees the whole knowledge base
 # mark every piece of advice as found in it, general, or contradicting it. Calls
-# the OpenAI API and costs money (trap set with both variants roughly 0.30 to 0.60
-# USD), so it runs only on demand, when a pull request that changes the check is
+# the OpenAI API and costs money (trap set with both variants about 2 USD on the
+# first run), so it runs only on demand, when a pull request that changes the check is
 # opened, and when the label `grounding` is added to a pull request. The report goes to the job summary and the job
 # log. The key is only read from the environment and never printed.
 
