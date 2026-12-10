@@ -2,7 +2,7 @@
 
 ## Goal
 
-DogBot (public name WuffChat) explains a dog's behaviour from the dog's point of view. The dog is called **Balu**. Balu explains behaviour through four instincts (hunting, territorial, pack, sexual), based on the training content of a certified dog-training consultant.
+DogBot (public name WuffChat) explains a dog's behaviour from the dog's point of view. The dog is called **Balu**. Balu explains behaviour through four instincts (hunting, territorial, pack, sexual), based on the training content of Philipp Kemper, who writes the knowledge base.
 
 V3 is a new build in this repository. V2 is closed (tag `v2-final`); see the README for its state and lessons.
 
