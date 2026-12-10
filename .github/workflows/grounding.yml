@@ -1,0 +1,57 @@
+name: Groundedness
+
+# Groundedness check (#70): plays the trap scenarios (or the test set) with and
+# without the knowledge base and lets a grader that sees the whole knowledge base
+# mark every piece of advice as found in it, general, or contradicting it. Calls
+# the OpenAI API and costs money (trap set with both variants roughly 0.30 to 0.60
+# USD), so it runs only on demand, when a pull request that changes the check is
+# opened, and when the label `grounding` is added to a pull request. The report goes to the job summary and the job
+# log. The key is only read from the environment and never printed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      set:
+        description: "traps (grounding.toml) or testset (testset.toml)"
+        default: traps
+      scenarios:
+        description: "all, or IDs and ranges such as T01-T04"
+        default: all
+      variants:
+        description: "with,without (counter-check without knowledge), or one of them"
+        default: with,without
+      model:
+        description: Runtime model for Balu
+        default: gpt-5.4-mini
+  pull_request:
+    types: [opened, reopened, labeled]
+    paths:
+      - evaluation/grounding.py
+      - evaluation/grounding.toml
+      - evaluation/grounding_report.py
+      - .github/workflows/grounding.yml
+
+permissions:
+  contents: read
+
+jobs:
+  grounding:
+    name: Groundedness
+    if: github.event.action != 'labeled' || github.event.label.name == 'grounding'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      SET: ${{ inputs.set || 'traps' }}
+      SCENARIOS: ${{ inputs.scenarios || 'all' }}
+      VARIANTS: ${{ inputs.variants || 'with,without' }}
+      BALU_MODEL: ${{ inputs.model || 'gpt-5.4-mini' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: Run groundedness check
+        run: uv run python -m evaluation.grounding
