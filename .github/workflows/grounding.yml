@@ -3,10 +3,13 @@ name: Groundedness
 # Groundedness check (#70): plays the trap scenarios (or the test set) with and
 # without the knowledge base and lets a grader that sees the whole knowledge base
 # mark every piece of advice as found in it, general, or contradicting it. Calls
-# the OpenAI API and costs money (trap set with both variants about 2 USD on the
-# first run), so it runs only on demand, when a pull request that changes the check is
-# opened, and when the label `grounding` is added to a pull request. The report goes to the job summary and the job
-# log. The key is only read from the environment and never printed.
+# the OpenAI API and costs money: the first run of the trap set with both variants
+# cost 2.04 USD with parallel grader calls; the grader now runs sequentially to hit
+# the prompt cache. It runs only on demand, when a pull request that changes the
+# check is opened, and when the label `grounding` is added to a pull request;
+# pull requests run the variant with knowledge only. The report goes to the job
+# summary and the job log. The key is only read from the environment and never
+# printed.
 
 on:
   workflow_dispatch:
@@ -34,6 +37,11 @@ on:
 permissions:
   contents: read
 
+# Paid OpenAI runs queue behind each other instead of hitting the rate limit together.
+concurrency:
+  group: openai-${{ github.repository }}
+  cancel-in-progress: false
+
 jobs:
   grounding:
     name: Groundedness
@@ -44,7 +52,7 @@ jobs:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       SET: ${{ inputs.set || 'traps' }}
       SCENARIOS: ${{ inputs.scenarios || 'all' }}
-      VARIANTS: ${{ inputs.variants || 'with,without' }}
+      VARIANTS: ${{ inputs.variants || 'with' }}
       BALU_MODEL: ${{ inputs.model || 'gpt-5.4-mini' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

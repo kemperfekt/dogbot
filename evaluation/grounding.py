@@ -153,11 +153,11 @@ def evaluate(args: argparse.Namespace, client: Client = create_response) -> Grou
     jobs = [(s, v) for v in agents for s in scenarios]
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         checked = list(pool.map(lambda j: play(j[0], j[1], agents[j[1]], client, args.sim), jobs))
-        todo = [c for c in checked if not c.error]
-        # The first call alone writes the knowledge base to the prompt cache for the rest.
-        if todo:
-            judge(todo[0], args.grader, client)
-        list(pool.map(lambda c: judge(c, args.grader, client), todo[1:]))
+    # One grader call after another: parallel calls with the same 55,000-token prefix
+    # missed the prompt cache in the first run (2.04 USD), sequential calls reuse it.
+    for item in checked:
+        if not item.error:
+            judge(item, args.grader, client)
     return GroundingRun(
         date=datetime.now(UTC).strftime("%Y-%m-%d %H:%M"),
         commit=commit(),
