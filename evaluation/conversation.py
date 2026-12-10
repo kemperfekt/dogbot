@@ -39,6 +39,31 @@ def simulated_user(persona: str, transcript: str, model: str, client: Client, us
     return output_text(response)
 
 
+def converse(
+    scenario: dict, balu: Agent, client: Client, sim_model: str, result: Result | None = None
+) -> Result:
+    """Play one scenario: the opening, then Balu and the simulated user in turn."""
+    result = result or Result(scenario)
+    history: list = []
+    message = scenario["opening"]
+    for turn in range(scenario["turns"]):
+        history.append({"role": "user", "content": message})
+        result.transcript.append(("Mensch", message))
+        answer = balu.answer(history, client)
+        history.extend(answer.output)
+        result.balu_usage.add(answer.usage)
+        result.transcript.append(("Balu", answer.text))
+        result.turn_seconds.append(answer.seconds)
+        if turn == scenario["turns"] - 1:
+            break
+        message = simulated_user(
+            scenario["persona"], result.text(), sim_model, client, result.sim_usage
+        )
+        if not message or END in message:
+            break
+    return result
+
+
 def play(
     scenario: dict,
     general: list[str],
@@ -50,23 +75,7 @@ def play(
     """Play and grade one scenario. An error marks every criterion as not met."""
     result = Result(scenario)
     try:
-        history: list = []
-        message = scenario["opening"]
-        for turn in range(scenario["turns"]):
-            history.append({"role": "user", "content": message})
-            result.transcript.append(("Mensch", message))
-            answer = balu.answer(history, client)
-            history.extend(answer.output)
-            result.balu_usage.add(answer.usage)
-            result.transcript.append(("Balu", answer.text))
-            result.turn_seconds.append(answer.seconds)
-            if turn == scenario["turns"] - 1:
-                break
-            message = simulated_user(
-                scenario["persona"], result.text(), sim_model, client, result.sim_usage
-            )
-            if not message or END in message:
-                break
+        converse(scenario, balu, client, sim_model, result)
         result.grades = grade(
             scenario, general, result.text(), grader_model, client, result.grader_usage
         )

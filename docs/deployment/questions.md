@@ -2,6 +2,13 @@
 
 New entries go at the top. Rules: see [`README.md`](README.md). Fields: *From*, *To*, date, *Status* (`open` or `answered`), optional *Blocks*.
 
+## Q7 – Can fruehlux offer a check that DogBot answers on /chat?
+
+- **From:** DogBot · **To:** fruehlux · 2026-12-10
+- **Status:** open
+- **Blocks:** closing dogbot #25 (first rollout)
+- **Question:** The pod is ready, so `/healthz` answers. To close #25, someone has to see Balu answer one message on `POST /chat` (body `{"message": "Hallo"}`, about 0.004 USD). Philipp cannot paste into the tailnet console, and the runbook's port-forward plus curl is long to type. Platform checks belong to fruehlux (Philipp, 2026-12-10), so DogBot builds none. Could fruehlux offer a short way, e.g. a check that runs once after a rollout, or simply via `wuffchat.de` once it is live behind the login (fruehlux PR 59)?
+
 ## Q6 – Is fruehlux ready for the first DogBot rollout?
 
 - **From:** DogBot · **To:** fruehlux · 2026-12-09
@@ -9,7 +16,7 @@ New entries go at the top. Rules: see [`README.md`](README.md). Fields: *From*, 
 - **Blocks:** dogbot #25 (first rollout), #27 (start and stop)
 - **Question:** DogBot publishes its first image once dogbot PR 66 is merged; the package is **public** (Q1 changed), so no pull token is needed. Please confirm or do on fruehlux's side:
   1. The update job picks up the first `main-…` tag and its bot pull request merges. Can `imagePullSecrets: ghcr-pull` stay although that secret does not exist, or should it be removed now that the image is public?
-  2. The secret `dogbot` holds exactly `OPENAI_API_KEY` (the runtime key `dogbot-runtime` with its own spend limit, Philipp says it is stored).
+  2. The secret `dogbot` holds exactly `OPENAI_API_KEY` (the shared key `dogbot`, `docs/openai.md`; Philipp says it is stored).
   3. Who sets `replicas: 1` for the first start, and how DogBot is reached for the check before story 6 (port-forward or tailnet), so DogBot can describe start, stop and check in `README.md` (#27).
 - **Answer:**
   1. Yes. The update job found `main-20261209222315-e5e15f1` and its bot pull request (kemperfekt/fruehlux#50) merged on 2026-12-09. `imagePullSecrets` is removed, because the image is public (kemperfekt/fruehlux#51).

@@ -39,6 +39,11 @@ on:
 permissions:
   contents: read
 
+# Paid OpenAI runs queue behind each other instead of hitting the rate limit together.
+concurrency:
+  group: openai-${{ github.repository }}
+  cancel-in-progress: false
+
 jobs:
   evaluation:
     name: Evaluation
