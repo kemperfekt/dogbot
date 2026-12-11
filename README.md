@@ -4,7 +4,7 @@
 
 A chat in which the dog **Balu** explains a dog's behaviour from the dog's point of view. Balu explains behaviour through four instincts (hunting, territorial, pack, sexual), based on the training content of Philipp Kemper, who writes the knowledge base. The public name is WuffChat; Balu speaks German.
 
-**Status (December 2026):** V3 is a release candidate. Balu runs on [fruehlux](https://github.com/kemperfekt/fruehlux) with his own chat page and meets the quality target (see [Quality](#quality)). The public address is still open: the chat is planned at `app.wuffchat.de`, open without login, with a few free trial conversations per visitor. Until then only Philipp can reach it.
+**Status (December 2026):** V3 is a release candidate. Balu runs on [fruehlux](https://github.com/kemperfekt/fruehlux) with his own chat page and meets the quality target (see [Quality](#quality)). The chat is live at [app.wuffchat.de](https://app.wuffchat.de), open without login, with two free trial conversations per visitor.
 
 ## How V3 works
 
