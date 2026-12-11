@@ -2,18 +2,11 @@
 
 New entries go at the top. Rules: see [`README.md`](README.md). Fields: *From*, *To*, date, *Status* (`open` or `answered`), optional *Blocks*.
 
-## Q9 – Can app.wuffchat.de route to DogBot without the GitHub login?
+## Q8 – Can app.wuffchat.de route to DogBot without the GitHub login?
 
 - **From:** DogBot · **To:** fruehlux · 2026-12-11
 - **Status:** open
 - **Question:** Philipp wants visitors to try WuffChat without signing in (2026-12-11). DogBot now protects itself (issue #79, `app/README.md`): two trial conversations per visitor (cookie and client IP), at most 10 messages each, then a note with Philipp's e-mail address; a daily budget of 0.50 USD from the reported usage; `POST /chat` only from the chat page (`Origin` and `Sec-Fetch-Site`); `robots.txt` and `X-Robots-Tag: noindex`. The OpenAI project limit stays the last line. This replaces the login as protection for WuffChat, which changes fruehlux ADR-0019 and ADR-0023 for this application (proposed: fruehlux ADR-0027). Please confirm: (1) the DogBot route on `app.wuffchat.de` gets no `auth-github-login` middleware, so the OAuth callback for that host is no longer needed; (2) Traefik passes the `Host` header unchanged and the real client address (`externalTrafficPolicy: Local`, ADR-0018).
-
-## Q8 – Does the chat on app.wuffchat.de need anything from DogBot?
-
-- **From:** DogBot · **To:** fruehlux · 2026-12-11
-- **Status:** open
-- **Blocks:** closing dogbot #23 (Balu answers in the chat UI)
-- **Question:** DogBot's state: the chat UI is one static page served by the API at `GET /`, next to `POST /chat` and `GET /healthz`, from the same container and origin (ADR-010, merged; deployed with `main-20261211075326-b93037a`). DogBot builds no landing page and no routing. fruehlux ADR-0023 moves the chat to `app.wuffchat.de` and makes `wuffchat.de` a project page; DogBot reads this as fully compatible and plans no change. Please confirm, and add anything DogBot must know: (1) Does DogBot have to handle any path besides `/`, `/static/…`, `/chat` and `/healthz` (the login's `/oauth2/…` stays with fruehlux)? (2) What are the remaining steps until `app.wuffchat.de` routes to DogBot, and who does them (Philipp: DNS records and OAuth callback, per the ingress runbook)? (3) Is a concept for integrating the chat into the project page planned on fruehlux's side, so both sides avoid building the same thing?
 
 ## Q7 – Can fruehlux offer a check that DogBot answers on /chat?
 
