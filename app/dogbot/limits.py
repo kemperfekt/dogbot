@@ -1,11 +1,16 @@
 """Basic protection for the chat API (story 4.3, #24): hard limits only (ADR-002).
 
-Every message costs money (about 0.004 USD), so the limits bound abuse and cost:
-message and body size, messages per client IP, turns per conversation and messages
-per day for the whole instance. The spend limit of the OpenAI project stays the last line.
-Counters live in memory of the single instance and reset on restart.
+Every message costs money (about 0.045 USD with a cold prompt cache, about 0.007 USD
+with a warm one), so the limits bound abuse and cost: message and body size, messages
+per client IP, turns per conversation, messages per day for the whole instance, one
+trial conversation per visitor (cookie and client IP) and a daily budget in USD from
+the usage OpenAI reports. The spend limit of the OpenAI project stays the last line.
+Counters live in memory of the single instance and reset on restart. Client IPs are
+kept only as salted hashes; the salt is random per process, so a restart forgets them.
 """
 
+import hashlib
+import secrets
 import threading
 import time
 from collections import OrderedDict, deque
@@ -13,10 +18,28 @@ from datetime import UTC, datetime
 
 MAX_MESSAGE_CHARS = 1000
 MAX_BODY_BYTES = 8 * 1024
-MAX_TURNS = 20  # user messages per conversation
+MAX_TURNS = 10  # user messages per conversation
 PER_IP = ((60, 6), (3600, 40))  # (window in seconds, messages)
 PER_DAY = 300  # messages per UTC day for the whole instance
 MAX_TRACKED_IPS = 10_000
+# One trial conversation per visitor: the cookie marks a browser that has had one, and
+# a client IP may start at most this many conversations per window (shared networks).
+TRIAL_COOKIE = "wuffchat_trial"
+TRIAL_COOKIE_SECONDS = 30 * 86400
+CONVERSATIONS_PER_IP = (86400, 2)  # (window in seconds, new conversations)
+DAILY_BUDGET_USD = 0.50
+# USD per 1M tokens (input, cached input, output) from developers.openai.com on
+# 2026-12-11. A model without a price, or a response without usage, counts as a
+# message with a cold cache so that the budget never undercounts.
+PRICES = {"gpt-5.4-mini": (0.75, 0.075, 4.50)}
+UNKNOWN_COST_USD = 0.05
+
+_SALT = secrets.token_bytes(16)
+
+
+def visitor(ip: str) -> str:
+    """A salted hash of the client IP; the address itself is never stored."""
+    return hashlib.sha256(_SALT + ip.encode("utf-8")).hexdigest()[:32]
 
 
 def client_ip(forwarded_for: str | None, peer: str | None) -> str:
@@ -64,3 +87,68 @@ class RateLimit:
             hits.append(now)
             self._count += 1
             return None
+
+
+class Trials:
+    """New conversations per visitor in a sliding window."""
+
+    def __init__(self, limit=CONVERSATIONS_PER_IP, clock=time.monotonic):
+        self.window, self.limit = limit
+        self.clock = clock
+        self._starts: OrderedDict[str, deque] = OrderedDict()
+        self._lock = threading.Lock()
+
+    def _recent(self, key: str) -> deque:
+        starts = self._starts.pop(key, deque())
+        while starts and starts[0] <= self.clock() - self.window:
+            starts.popleft()
+        if starts:
+            self._starts[key] = starts  # most recently seen last
+        while len(self._starts) > MAX_TRACKED_IPS:
+            self._starts.popitem(last=False)
+        return starts
+
+    def allowed(self, key: str) -> bool:
+        with self._lock:
+            return len(self._recent(key)) < self.limit
+
+    def record(self, key: str) -> None:
+        with self._lock:
+            starts = self._recent(key)
+            starts.append(self.clock())
+            self._starts[key] = starts
+
+
+def cost(model: str, usage: dict | None) -> float:
+    """Cost of one model call in USD from the usage the API reports."""
+    if model not in PRICES or not usage:
+        return UNKNOWN_COST_USD
+    price_in, price_cached, price_out = PRICES[model]
+    total = usage.get("input_tokens", 0)
+    cached = (usage.get("input_tokens_details") or {}).get("cached_tokens", 0)
+    output = usage.get("output_tokens", 0)
+    return ((total - cached) * price_in + cached * price_cached + output * price_out) / 1e6
+
+
+class Budget:
+    """Spend per UTC day for the whole instance; no model call once it is used up."""
+
+    def __init__(self, per_day: float = DAILY_BUDGET_USD, today=None):
+        self.per_day = per_day
+        self.today = today or (lambda: datetime.now(UTC).date())
+        self._day, self._spent = None, 0.0
+        self._lock = threading.Lock()
+
+    def _roll(self) -> None:
+        if self._day != self.today():
+            self._day, self._spent = self.today(), 0.0
+
+    def exhausted(self) -> bool:
+        with self._lock:
+            self._roll()
+            return self._spent >= self.per_day
+
+    def add(self, usd: float) -> None:
+        with self._lock:
+            self._roll()
+            self._spent += usd

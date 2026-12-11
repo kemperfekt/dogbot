@@ -16,3 +16,4 @@ button { font: inherit; padding: 0.5rem 1rem; border-radius: 0.5rem; border: 0; 
 button:disabled { opacity: 0.5; cursor: wait; }
 footer { padding-bottom: 1rem; }
 footer button { background: transparent; color: inherit; text-decoration: underline; padding: 0; }
+.info a { color: inherit; }

@@ -17,6 +17,29 @@ const ERRORS = {
   502: "Balu kann gerade nicht antworten. Bitte versuch es später noch einmal.",
 };
 
+// After the trial conversation (one per person), a note with a link to get in touch.
+const TRIAL_OVER =
+  "Danke fürs Ausprobieren! WuffChat ist eine kostenlose Vorschau mit einem Gespräch " +
+  "pro Person. Wenn du weitermachen möchtest, melde dich gern bei mir.";
+const CONTACT = "https://attentionmatters.dev/#about";
+
+class TrialOver extends Error {}
+
+function showTrialOver() {
+  const div = document.createElement("div");
+  div.className = "msg info";
+  div.textContent = TRIAL_OVER + " ";
+  const link = document.createElement("a");
+  link.href = CONTACT;
+  link.rel = "noopener";
+  link.textContent = "Kontakt";
+  div.appendChild(link);
+  chat.appendChild(div);
+  div.scrollIntoView({ behavior: "smooth", block: "end" });
+  input.disabled = true;
+  send.disabled = true;
+}
+
 function show(text, kind) {
   const div = document.createElement("div");
   div.className = "msg " + kind;
@@ -35,6 +58,7 @@ async function ask(message) {
     body: JSON.stringify(body),
   });
   if (response.status === 404) sessionStorage.removeItem(KEY);
+  if (response.status === 403) throw new TrialOver();
   if (!response.ok) throw new Error(ERRORS[response.status] || ERRORS[502]);
   const data = await response.json();
   sessionStorage.setItem(KEY, data.session_id);
@@ -51,11 +75,11 @@ form.addEventListener("submit", async (event) => {
   try {
     show(await ask(message), "balu");
   } catch (error) {
+    if (error instanceof TrialOver) return showTrialOver();
     show(error.message || ERRORS[502], "info");
-  } finally {
-    send.disabled = false;
-    input.focus();
   }
+  send.disabled = false;
+  input.focus();
 });
 
 input.addEventListener("keydown", (event) => {

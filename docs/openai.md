@@ -28,6 +28,9 @@ Prices are in `evaluation/cost.py`. Measured on 2026-12-09 with Balu `gpt-5.4-mi
 | Full set (20 to 21 scenarios), 1 run | about 0.60 to 0.63 USD |
 | Score gate on demand (full set, 2 runs) | about 1.25 USD |
 | OpenAI smoke test | well below 0.01 USD |
+| Chat at runtime, one message (estimate: about 60,000 input and 500 output tokens) | about 0.045 USD with a cold prompt cache, about 0.007 USD with a warm one |
+| Chat at runtime, a trial conversation of 5 messages | about 0.07 USD |
+| Chat at runtime, daily budget of the app (`dogbot/limits.py`) | at most 0.50 USD a day, about 15 USD a month |
 
 About two thirds of a run is Balu's answers: every answer sends the system prompt and the whole knowledge base (about 60,000 tokens, ADR-009); the prompt cache makes repeated input about ten times cheaper. Within the 20 USD project limit, that is about ten score gates a month plus smoke runs, minus what the app uses at runtime.
 

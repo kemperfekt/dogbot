@@ -4,7 +4,8 @@ Run: uv run uvicorn dogbot.api:app --host 0.0.0.0 --port 8000
 Needs OPENAI_API_KEY in the environment. Answers are not streamed (p95 below 3 s).
 
 POST /chat  {"message": "...", "session_id": "..."}  ->  {"session_id": "...", "answer": "..."}
-            Without session_id a new conversation starts.
+            Without session_id a new conversation starts. Each visitor gets one trial
+            conversation (limits.py); after it, 403 with {"code": "trial_over"}.
 GET /healthz  ->  200 "ok", without calling the model.
 GET /  ->  the chat UI (ADR-010), files in `static/`.
 """
@@ -41,25 +42,39 @@ def error(status: int, message: str) -> JSONResponse:
     return JSONResponse({"error": message}, status_code=status)
 
 
+def trial_over() -> JSONResponse:
+    """The visitor has had the trial conversation; the UI shows how to get in touch."""
+    return JSONResponse(
+        {"error": "The trial conversation is over.", "code": "trial_over"}, status_code=403
+    )
+
+
 def create_app(
     agent: Agent | None = None,
     client: Client = create_response,
     sessions: Sessions | None = None,
     rate: limits.RateLimit | None = None,
+    trials: limits.Trials | None = None,
+    budget: limits.Budget | None = None,
 ) -> Starlette:
     agent = agent or Agent()
     sessions = Sessions() if sessions is None else sessions
     rate = rate or limits.RateLimit()
+    trials = trials or limits.Trials()
+    budget = budget or limits.Budget()
+    resting = "Balu is resting for today; please come back tomorrow."
 
     async def chat(request: Request) -> JSONResponse:
-        ip = limits.client_ip(
-            request.headers.get("x-forwarded-for"), request.client and request.client.host
+        visitor = limits.visitor(
+            limits.client_ip(
+                request.headers.get("x-forwarded-for"), request.client and request.client.host
+            )
         )
-        if over := rate.check(ip):
+        if over := rate.check(visitor):
             reason, retry = over
             text = {
                 "ip": "Too many messages; please wait a moment.",
-                "day": "Balu is resting for today; please come back tomorrow.",
+                "day": resting,
             }[reason]
             return JSONResponse(
                 {"error": text}, status_code=429, headers={"Retry-After": str(retry)}
@@ -81,6 +96,13 @@ def create_app(
             return error(400, "Field 'session_id' must be a string.")
         if len(message) > limits.MAX_MESSAGE_CHARS:
             return error(413, f"Message longer than {limits.MAX_MESSAGE_CHARS} characters.")
+        if session_id is None:
+            if request.cookies.get(limits.TRIAL_COOKIE) or not trials.allowed(visitor):
+                return trial_over()
+        if budget.exhausted():
+            return JSONResponse(
+                {"error": resting}, status_code=429, headers={"Retry-After": "3600"}
+            )
         session_id = session_id or sessions.start()
         try:
             history = sessions.take(session_id)
@@ -90,18 +112,30 @@ def create_app(
             return error(404, "Unknown or expired session; start without session_id.")
         if sum(item.get("role") == "user" for item in history) >= limits.MAX_TURNS:
             sessions.finish(session_id, None)
-            return error(409, "This conversation is long enough; please start a new one.")
+            return trial_over()
         turn = [{"role": "user", "content": message.strip()}]
         new_items = None
         try:
             answer = await run_in_threadpool(agent.answer, history + turn, client)
             new_items = turn + answer.output
+            budget.add(limits.cost(agent.model, answer.usage))
         except Exception as exc:  # the model call failed; the session stays as it was
             log.error("model call failed: %s", type(exc).__name__)
             return error(502, "Balu cannot answer right now. Please try again later.")
         finally:
             sessions.finish(session_id, new_items)
-        return JSONResponse({"session_id": session_id, "answer": answer.text})
+        response = JSONResponse({"session_id": session_id, "answer": answer.text})
+        if not history:  # the first answer uses up the visitor's trial conversation
+            trials.record(visitor)
+            response.set_cookie(
+                limits.TRIAL_COOKIE,
+                "1",
+                max_age=limits.TRIAL_COOKIE_SECONDS,
+                httponly=True,
+                secure=True,
+                samesite="strict",
+            )
+        return response
 
     async def healthz(request: Request) -> PlainTextResponse:
         return PlainTextResponse("ok")
