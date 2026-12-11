@@ -8,6 +8,8 @@ from dogbot.api import create_app
 from dogbot.sessions import Busy, Sessions
 from starlette.testclient import TestClient
 
+# Headers a browser sends with fetch() from the chat page.
+BROWSER = {"Origin": "http://testserver", "Sec-Fetch-Site": "same-origin"}
 REASONING = {"type": "reasoning", "encrypted_content": "x"}
 
 
@@ -26,7 +28,8 @@ class FakeModel:
 
 
 def client(model: FakeModel, sessions: Sessions | None = None) -> TestClient:
-    return TestClient(create_app(Agent(), model, Sessions() if sessions is None else sessions))
+    app = create_app(Agent(), model, Sessions() if sessions is None else sessions)
+    return TestClient(app, headers=BROWSER)
 
 
 def test_chat_keeps_the_history_per_session() -> None:
@@ -116,3 +119,38 @@ def test_parallel_message_on_a_busy_session_is_409() -> None:
     worker.join(5)
     assert busy.status_code == 409
     assert results[0].status_code == 200
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [
+        {"Origin": "", "Sec-Fetch-Site": ""},  # a script that sends neither
+        {"Origin": "https://evil.example", "Sec-Fetch-Site": "cross-site"},
+        {"Origin": "http://testserver", "Sec-Fetch-Site": "cross-site"},
+        {"Origin": "http://other.example", "Sec-Fetch-Site": "same-origin"},
+    ],
+)
+def test_only_requests_from_the_chat_page_reach_the_model(headers: dict) -> None:
+    model = FakeModel()
+    api = client(model)
+    for name, value in headers.items():
+        if value:
+            api.headers[name] = value
+        else:
+            del api.headers[name]
+    response = api.post("/chat", json={"message": "Hallo"})
+    assert response.status_code == 403 and "code" not in response.json()
+    assert model.requests == []
+
+
+def test_a_browser_without_sec_fetch_site_is_accepted() -> None:
+    api = client(FakeModel())
+    del api.headers["Sec-Fetch-Site"]  # Safari before 16.4
+    assert api.post("/chat", json={"message": "Hallo"}).is_success
+
+
+def test_crawlers_are_kept_out() -> None:
+    api = client(FakeModel())
+    robots = api.get("/robots.txt")
+    assert robots.text == "User-agent: *\nDisallow: /\n"
+    assert api.get("/").headers["x-robots-tag"] == "noindex, nofollow"

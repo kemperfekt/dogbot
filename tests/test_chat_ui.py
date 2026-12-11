@@ -7,13 +7,13 @@ from dogbot.api import STATIC, create_app
 from dogbot.sessions import Sessions
 from starlette.testclient import TestClient
 
-from tests.test_api import FakeModel
+from tests.test_api import BROWSER, FakeModel
 
 KEY = re.compile(r"sk-[A-Za-z0-9_-]{16,}|OPENAI_API_KEY|Bearer ", re.IGNORECASE)
 
 
 def client() -> TestClient:
-    return TestClient(create_app(Agent(), FakeModel(), Sessions()))
+    return TestClient(create_app(Agent(), FakeModel(), Sessions()), headers=BROWSER)
 
 
 def test_page_and_assets_are_served_with_a_strict_policy() -> None:
@@ -38,8 +38,9 @@ def test_shipped_files_contain_no_keys() -> None:
         assert not KEY.search(path.read_text(encoding="utf-8")), path.name
 
 
-def test_page_shows_the_contact_note_after_the_trial_conversation() -> None:
+def test_page_shows_the_contact_note_after_the_trial_conversations() -> None:
     script = (STATIC / "app.js").read_text(encoding="utf-8")
-    assert "response.status === 403" in script
-    assert 'CONTACT = "https://attentionmatters.dev/#about"' in script
-    assert "Danke fürs Ausprobieren!" in script
+    assert 'data.code === "trial_over"' in script
+    assert 'CONTACT = "mailto:post@philippkemper.de?subject=WuffChat"' in script
+    assert "Deine zwei Probegespräche sind aufgebraucht." in script
+    assert "Your two trial conversations are used up." in script

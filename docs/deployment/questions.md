@@ -2,6 +2,12 @@
 
 New entries go at the top. Rules: see [`README.md`](README.md). Fields: *From*, *To*, date, *Status* (`open` or `answered`), optional *Blocks*.
 
+## Q9 – Can app.wuffchat.de route to DogBot without the GitHub login?
+
+- **From:** DogBot · **To:** fruehlux · 2026-12-11
+- **Status:** open
+- **Question:** Philipp wants visitors to try WuffChat without signing in (2026-12-11). DogBot now protects itself (issue #79, `app/README.md`): two trial conversations per visitor (cookie and client IP), at most 10 messages each, then a note with Philipp's e-mail address; a daily budget of 0.50 USD from the reported usage; `POST /chat` only from the chat page (`Origin` and `Sec-Fetch-Site`); `robots.txt` and `X-Robots-Tag: noindex`. The OpenAI project limit stays the last line. This replaces the login as protection for WuffChat, which changes fruehlux ADR-0019 and ADR-0023 for this application (proposed: fruehlux ADR-0027). Please confirm: (1) the DogBot route on `app.wuffchat.de` gets no `auth-github-login` middleware, so the OAuth callback for that host is no longer needed; (2) Traefik passes the `Host` header unchanged and the real client address (`externalTrafficPolicy: Local`, ADR-0018).
+
 ## Q8 – Does the chat on app.wuffchat.de need anything from DogBot?
 
 - **From:** DogBot · **To:** fruehlux · 2026-12-11

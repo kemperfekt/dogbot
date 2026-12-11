@@ -12,6 +12,8 @@ from starlette.testclient import TestClient
 
 from tests.test_api import FakeModel
 
+HTTPS_BROWSER = {"Origin": "https://testserver", "Sec-Fetch-Site": "same-origin"}
+
 
 class Clock:
     def __init__(self) -> None:
@@ -29,7 +31,7 @@ def api(
 ) -> TestClient:
     # https so that the client sends the Secure trial cookie back, as a browser does.
     app = create_app(Agent(), model, Sessions(), rate or RateLimit(), trials, budget)
-    return TestClient(app, base_url="https://testserver")
+    return TestClient(app, base_url="https://testserver", headers=HTTPS_BROWSER)
 
 
 def start(client: TestClient, ip: str = "1.1.1.1"):
@@ -102,15 +104,23 @@ def test_the_first_answer_sets_the_trial_cookie() -> None:
     assert all(part in cookie for part in ("httponly", "secure", "samesite=strict", "max-age"))
 
 
-def test_a_browser_with_the_trial_cookie_cannot_start_another_conversation() -> None:
+def test_a_browser_gets_two_trial_conversations() -> None:
     model = FakeModel()
-    client = api(model)
+    client = api(model, trials=Trials(limit=(86400, 100)))
     session_id = start(client).json()["session_id"]
-    again = start(client, "2.2.2.2")  # another network, same browser
-    assert again.status_code == 403 and again.json()["code"] == "trial_over"
+    second = start(client, "2.2.2.2")  # another network, same browser
+    assert second.is_success and second.headers["set-cookie"].startswith(f"{limits.TRIAL_COOKIE}=2")
+    third = start(client, "3.3.3.3")
+    assert third.status_code == 403 and third.json()["code"] == "trial_over"
     follow_up = client.post("/chat", json={"message": "Und?", "session_id": session_id})
-    assert follow_up.is_success  # the running conversation goes on
-    assert len(model.requests) == 2
+    assert follow_up.is_success  # a running conversation goes on
+    assert len(model.requests) == 3
+
+
+@pytest.mark.parametrize("cookie", ["", "x", "-1", "999", "1.5"])
+def test_a_forged_cookie_counts_as_none(cookie: str) -> None:
+    assert limits.trials_used(cookie) == 0
+    assert limits.trials_used("2") == 2
 
 
 def test_a_client_ip_starts_a_limited_number_of_conversations() -> None:
