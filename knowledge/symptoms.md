@@ -415,9 +415,9 @@ Besonders beunruhigend ist, dass du selbst in potenziell feindliches Gebiet gehs
 
 ### Erste Hilfe
 
-Richte Deinem Hund mit einer Box an einem unstrategischen Ort einen Ruheplatz ein, von dem aus er weder die Haustür noch das Fenster im Blick hat. Begrenze ihn mit einem Kindergitter, so dass er nicht selbständig in den Flur und an die Haustür kommt. So muss er während Deiner Abwesenheit nicht Wache halten.
+Übe mit Deinem Hund in kleinen Schritten, allein zu bleiben. Geh erst nur ein paar Sekunden aus dem Zimmer, später vielleicht eine Minute. Bleib immer nur so kurz weg, dass er sich noch nicht bemerkbar macht. Nimm Dir dafür Zeit und Ruhe: Das klappt nicht in ein paar Tagen, sondern wird Schritt für Schritt ausgebaut, am besten schon in der Welpenzeit.
 
-Stichworte: Ruheort, Box, Begrenzung
+Stichworte: Alleinbleiben, kleine Schritte, Geduld
 
 ## Warum macht mein Hund sein Geschäft in der Wohnung?
 
@@ -568,9 +568,9 @@ Was mir wirklich fehlt, ist territoriale Sinnhaftigkeit und Struktur. Mein terri
 
 ### Erste Hilfe
 
-Ersetze Stöckchenwerfen und wildes Toben durch die gemeinsame Beuteljagd mit dem Futterbeutel. Wirf den Beutel oder ziehe ihn an einem Seil vor Deinem Hund her. Am Ende der Jagd frisst er sein Futter aus dem Beutel, erst nach Deinem Freigabesignal. So erlebt er eine vollständige Jagd mit Dir statt Aufregung ohne Ende.
+Meist ist Dein Hund nicht unterfordert, sondern unruhig und gestresst. Stöckchenwerfen und wildes Toben machen ihm noch mehr Stress. Übe stattdessen das Abschalttraining: Geh mit ihm an einen ruhigen Ort ohne aufregende Reize und hilf ihm, runterzukommen. Sobald er sich entspannt, fütterst Du ihn.
 
-Stichworte: Beuteljagd, Futterbeutel, Aktivität
+Stichworte: Abschalttraining, Stress, Ruhe
 
 ## Warum knurrt mein Hund mich an, wenn er frisst?
 
