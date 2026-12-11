@@ -36,3 +36,10 @@ def test_page_talks_only_to_chat_and_shows_answers_as_text() -> None:
 def test_shipped_files_contain_no_keys() -> None:
     for path in STATIC.iterdir():
         assert not KEY.search(path.read_text(encoding="utf-8")), path.name
+
+
+def test_page_shows_the_contact_note_after_the_trial_conversation() -> None:
+    script = (STATIC / "app.js").read_text(encoding="utf-8")
+    assert "response.status === 403" in script
+    assert 'CONTACT = "https://attentionmatters.dev/#about"' in script
+    assert "Danke fürs Ausprobieren!" in script
