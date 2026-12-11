@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WuffChat – frag Balu</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>WuffChat</h1>
+    <p>Erzähl Balu, was dein Hund macht. Balu erklärt es dir aus Hundesicht.</p>
+  </header>
+  <main id="chat" aria-live="polite"></main>
+  <form id="form">
+    <textarea id="message" rows="2" maxlength="1000" placeholder="Was macht dein Hund?" required></textarea>
+    <button id="send" type="submit">Senden</button>
+  </form>
+  <footer><button id="restart" type="button">Neues Gespräch</button></footer>
+</body>
+</html>

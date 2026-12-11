@@ -9,6 +9,7 @@ The V3 application: agent core (story 2.3) and chat API (story 2.4).
 | `dogbot/agent.py` | Agent core (story 2.3, #16): one call to the OpenAI Responses API per message, with the system prompt, the whole knowledge base (ADR-009) and the conversation history. The caller owns the history (ADR-002). |
 | `dogbot/knowledge.py` | Reads `knowledge/` as one text for the context. |
 | `dogbot/api.py` | Chat API (story 2.4, #17), Starlette: `POST /chat` with `{"message", "session_id"}` returns `{"session_id", "answer"}`; without `session_id` a new conversation starts. `GET /healthz` answers `ok` without calling the model. |
+| `dogbot/static/` | Chat UI (story 4.2, #23, ADR-010): `index.html`, `style.css`, `app.js`, plain JavaScript without a build step, served at `GET /`. Keeps only the `session_id` in the browser tab (`sessionStorage`); shows answers as text, never as HTML. |
 | `dogbot/sessions.py` | Sessions in memory: only the history per session (ADR-002), kept on the server so that clients cannot forge Balu's answers. At most 500 sessions, idle ones expire after one hour; a restart ends running conversations. |
 | `dogbot/limits.py` | Basic protection (story 4.3, #24): message at most 1,000 characters, body at most 8 KiB, 6 messages per minute and 40 per hour per client IP, 20 messages per conversation, 300 messages per day for the instance. Counters are in memory and reset on restart. |
 | `dogbot/openai_api.py` | Minimal Responses API client with retries, standard library only. |
