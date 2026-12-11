@@ -1,19 +1,22 @@
-:root { color-scheme: light dark; --accent: #b5651d; }
+/* Colours and mark of the WuffChat project page (kemperfekt/sites): teal #13B9A6, yellow #FDB913. */
+:root { color-scheme: light dark; --accent: #13B9A6; --accent-2: #FDB913; --ink: #1C1F24; }
 * { box-sizing: border-box; }
 body { margin: 0 auto; max-width: 42rem; min-height: 100vh; display: flex; flex-direction: column;
   font: 1rem/1.5 system-ui, sans-serif; padding: 0 1rem; }
-header h1 { margin: 1rem 0 0; color: var(--accent); }
+header h1 { margin: 1rem 0 0; display: flex; align-items: center; gap: 0.75rem; font-size: 2rem; }
+header img { display: block; }
+header { border-bottom: 4px solid var(--accent); margin-bottom: 1rem; }
 header p { margin: 0.25rem 0 1rem; opacity: 0.8; }
 main { flex: 1; display: flex; flex-direction: column; gap: 0.75rem; }
 .msg { padding: 0.6rem 0.9rem; border-radius: 1rem; max-width: 85%; white-space: pre-wrap; }
-.user { align-self: flex-end; background: var(--accent); color: #fff; }
-.balu { align-self: flex-start; background: rgba(127, 127, 127, 0.15); }
+.user { align-self: flex-end; background: var(--accent); color: var(--ink); }
+.balu { align-self: flex-start; background: color-mix(in srgb, var(--accent-2) 22%, Canvas); }
 .info { align-self: center; font-size: 0.9rem; opacity: 0.75; }
 form { display: flex; gap: 0.5rem; padding: 1rem 0; position: sticky; bottom: 0; background: Canvas; }
 textarea { flex: 1; font: inherit; padding: 0.5rem; border-radius: 0.5rem; resize: vertical; }
-button { font: inherit; padding: 0.5rem 1rem; border-radius: 0.5rem; border: 0; background: var(--accent);
-  color: #fff; cursor: pointer; }
+button { font: inherit; font-weight: 600; padding: 0.5rem 1rem; border-radius: 0.5rem; border: 0;
+  border-bottom: 4px solid var(--accent); background: CanvasText; color: Canvas; cursor: pointer; }
 button:disabled { opacity: 0.5; cursor: wait; }
 footer { padding-bottom: 1rem; }
-footer button { background: transparent; color: inherit; text-decoration: underline; padding: 0; }
+footer button { background: transparent; color: inherit; text-decoration: underline; padding: 0; border: 0; font-weight: inherit; }
 .info a { color: inherit; }

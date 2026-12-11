@@ -44,3 +44,11 @@ def test_page_shows_the_contact_note_after_the_trial_conversations() -> None:
     assert 'CONTACT = "mailto:post@philippkemper.de?subject=WuffChat"' in script
     assert "Deine zwei Probegespräche sind aufgebraucht." in script
     assert "Your two trial conversations are used up." in script
+
+
+def test_page_shows_the_wuffchat_mark_as_logo_and_icon() -> None:
+    api = client()
+    page = api.get("/").text
+    assert '<img src="/static/wuffchat.svg"' in page
+    assert 'rel="icon" href="/static/wuffchat.svg"' in page
+    assert api.get("/static/wuffchat.svg").status_code == 200
