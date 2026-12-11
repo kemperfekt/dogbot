@@ -49,6 +49,9 @@ jobs:
           done
           curl -fsS http://localhost:8000/healthz
           status=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8000/chat -d '{}')
+          test "$status" = 403  # a script without the chat page's Origin
+          status=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8000/chat \
+            -H 'Origin: http://localhost:8000' -d '{}')
           test "$status" = 400
           docker stats --no-stream --format 'Memory: {{.MemUsage}}' dogbot
           docker rm -f dogbot

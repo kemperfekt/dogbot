@@ -3,7 +3,7 @@
 Every message costs money (about 0.045 USD with a cold prompt cache, about 0.007 USD
 with a warm one), so the limits bound abuse and cost: message and body size, messages
 per client IP, turns per conversation, messages per day for the whole instance, one
-trial conversation per visitor (cookie and client IP) and a daily budget in USD from
+two trial conversations per visitor (cookie and client IP) and a daily budget in USD from
 the usage OpenAI reports. The spend limit of the OpenAI project stays the last line.
 Counters live in memory of the single instance and reset on restart. Client IPs are
 kept only as salted hashes; the salt is random per process, so a restart forgets them.
@@ -22,11 +22,12 @@ MAX_TURNS = 10  # user messages per conversation
 PER_IP = ((60, 6), (3600, 40))  # (window in seconds, messages)
 PER_DAY = 300  # messages per UTC day for the whole instance
 MAX_TRACKED_IPS = 10_000
-# One trial conversation per visitor: the cookie marks a browser that has had one, and
-# a client IP may start at most this many conversations per window (shared networks).
+# Trial conversations per visitor: the cookie counts the conversations a browser has
+# had, and a client IP may start at most this many conversations per window.
+TRIALS_PER_VISITOR = 2
 TRIAL_COOKIE = "wuffchat_trial"
 TRIAL_COOKIE_SECONDS = 30 * 86400
-CONVERSATIONS_PER_IP = (86400, 2)  # (window in seconds, new conversations)
+CONVERSATIONS_PER_IP = (86400, TRIALS_PER_VISITOR)  # (window in seconds, conversations)
 DAILY_BUDGET_USD = 0.50
 # USD per 1M tokens (input, cached input, output) from developers.openai.com on
 # 2026-12-11. A model without a price, or a response without usage, counts as a
@@ -35,6 +36,11 @@ PRICES = {"gpt-5.4-mini": (0.75, 0.075, 4.50)}
 UNKNOWN_COST_USD = 0.05
 
 _SALT = secrets.token_bytes(16)
+
+
+def trials_used(cookie: str | None) -> int:
+    """Trial conversations counted in the visitor's cookie; anything else counts as none."""
+    return int(cookie) if cookie and cookie.isdigit() and len(cookie) < 3 else 0
 
 
 def visitor(ip: str) -> str:

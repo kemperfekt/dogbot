@@ -17,22 +17,34 @@ const ERRORS = {
   502: "Balu kann gerade nicht antworten. Bitte versuch es später noch einmal.",
 };
 
-// After the trial conversation (one per person), a note with a link to get in touch.
-const TRIAL_OVER =
-  "Danke fürs Ausprobieren! WuffChat ist eine kostenlose Vorschau mit einem Gespräch " +
-  "pro Person. Wenn du weitermachen möchtest, melde dich gern bei mir.";
-const CONTACT = "https://attentionmatters.dev/#about";
+// After the two trial conversations, a note with an e-mail link, in German or English
+// by the browser's language (approved by Philipp, 2026-12-11).
+const NOTES = {
+  de: {
+    text:
+      "Danke fürs Ausprobieren! Deine zwei Probegespräche sind aufgebraucht. Wenn du " +
+      "mehr über WuffChat wissen möchtest, schreib mir gern eine E-Mail.",
+    link: "E-Mail",
+  },
+  en: {
+    text:
+      "Thanks for trying it out! Your two trial conversations are used up. If you'd " +
+      "like to know more about WuffChat, feel free to send me an email.",
+    link: "Email",
+  },
+};
+const NOTE = (navigator.language || "de").toLowerCase().startsWith("de") ? NOTES.de : NOTES.en;
+const CONTACT = "mailto:post@philippkemper.de?subject=WuffChat";
 
 class TrialOver extends Error {}
 
 function showTrialOver() {
   const div = document.createElement("div");
   div.className = "msg info";
-  div.textContent = TRIAL_OVER + " ";
+  div.textContent = NOTE.text + " ";
   const link = document.createElement("a");
   link.href = CONTACT;
-  link.rel = "noopener";
-  link.textContent = "Kontakt";
+  link.textContent = NOTE.link;
   div.appendChild(link);
   chat.appendChild(div);
   div.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -58,7 +70,10 @@ async function ask(message) {
     body: JSON.stringify(body),
   });
   if (response.status === 404) sessionStorage.removeItem(KEY);
-  if (response.status === 403) throw new TrialOver();
+  if (response.status === 403) {
+    const data = await response.json().catch(() => ({}));
+    if (data.code === "trial_over") throw new TrialOver();
+  }
   if (!response.ok) throw new Error(ERRORS[response.status] || ERRORS[502]);
   const data = await response.json();
   sessionStorage.setItem(KEY, data.session_id);

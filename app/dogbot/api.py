@@ -4,9 +4,11 @@ Run: uv run uvicorn dogbot.api:app --host 0.0.0.0 --port 8000
 Needs OPENAI_API_KEY in the environment. Answers are not streamed (p95 below 3 s).
 
 POST /chat  {"message": "...", "session_id": "..."}  ->  {"session_id": "...", "answer": "..."}
-            Without session_id a new conversation starts. Each visitor gets one trial
-            conversation (limits.py); after it, 403 with {"code": "trial_over"}.
+            Without session_id a new conversation starts. Each visitor gets two trial
+            conversations (limits.py); after them, 403 with {"code": "trial_over"}.
+            Only requests from the chat page itself are accepted (Origin, Sec-Fetch-Site).
 GET /healthz  ->  200 "ok", without calling the model.
+GET /robots.txt  ->  disallows all crawlers; every page also sends X-Robots-Tag noindex.
 GET /  ->  the chat UI (ADR-010), files in `static/`.
 """
 
@@ -30,7 +32,10 @@ log = logging.getLogger("dogbot")
 
 # Chat UI (ADR-010): one static page from the same origin as /chat.
 STATIC = Path(__file__).parent / "static"
+# Keep search engines and AI crawlers out of the chat (they would only spend budget).
+NO_ROBOTS = {"X-Robots-Tag": "noindex, nofollow"}
 PAGE_HEADERS = {
+    **NO_ROBOTS,
     "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; "
     "form-action 'self'",
     "X-Content-Type-Options": "nosniff",
@@ -42,10 +47,25 @@ def error(status: int, message: str) -> JSONResponse:
     return JSONResponse({"error": message}, status_code=status)
 
 
+def from_chat_page(request: Request) -> bool:
+    """True if a browser sent the request from the chat page itself.
+
+    Browsers set `Origin` on every POST and, since 2023, `Sec-Fetch-Site`; plain scripts
+    usually send neither. This stops casual scripts, not a remote-controlled browser:
+    the daily budget stays the hard limit.
+    """
+    site = request.headers.get("sec-fetch-site")
+    if site is not None and site != "same-origin":
+        return False
+    origin = request.headers.get("origin", "")
+    host = request.headers.get("host", "")
+    return bool(host) and origin.split("://", 1)[-1] == host
+
+
 def trial_over() -> JSONResponse:
-    """The visitor has had the trial conversation; the UI shows how to get in touch."""
+    """The visitor's trial conversations are used up; the UI shows how to get in touch."""
     return JSONResponse(
-        {"error": "The trial conversation is over.", "code": "trial_over"}, status_code=403
+        {"error": "The trial conversations are used up.", "code": "trial_over"}, status_code=403
     )
 
 
@@ -65,6 +85,8 @@ def create_app(
     resting = "Balu is resting for today; please come back tomorrow."
 
     async def chat(request: Request) -> JSONResponse:
+        if not from_chat_page(request):
+            return error(403, "Requests must come from the chat page.")
         visitor = limits.visitor(
             limits.client_ip(
                 request.headers.get("x-forwarded-for"), request.client and request.client.host
@@ -97,7 +119,8 @@ def create_app(
         if len(message) > limits.MAX_MESSAGE_CHARS:
             return error(413, f"Message longer than {limits.MAX_MESSAGE_CHARS} characters.")
         if session_id is None:
-            if request.cookies.get(limits.TRIAL_COOKIE) or not trials.allowed(visitor):
+            used = limits.trials_used(request.cookies.get(limits.TRIAL_COOKIE))
+            if used >= limits.TRIALS_PER_VISITOR or not trials.allowed(visitor):
                 return trial_over()
         if budget.exhausted():
             return JSONResponse(
@@ -125,11 +148,12 @@ def create_app(
         finally:
             sessions.finish(session_id, new_items)
         response = JSONResponse({"session_id": session_id, "answer": answer.text})
-        if not history:  # the first answer uses up the visitor's trial conversation
+        if not history:  # the first answer uses up one of the visitor's trial conversations
             trials.record(visitor)
+            used = limits.trials_used(request.cookies.get(limits.TRIAL_COOKIE))
             response.set_cookie(
                 limits.TRIAL_COOKIE,
-                "1",
+                str(used + 1),
                 max_age=limits.TRIAL_COOKIE_SECONDS,
                 httponly=True,
                 secure=True,
@@ -140,6 +164,9 @@ def create_app(
     async def healthz(request: Request) -> PlainTextResponse:
         return PlainTextResponse("ok")
 
+    async def robots(request: Request) -> PlainTextResponse:
+        return PlainTextResponse("User-agent: *\nDisallow: /\n", headers=NO_ROBOTS)
+
     async def page(request: Request) -> FileResponse:
         return FileResponse(STATIC / "index.html", headers=PAGE_HEADERS)
 
@@ -148,6 +175,7 @@ def create_app(
             Route("/", page),
             Route("/chat", chat, methods=["POST"]),
             Route("/healthz", healthz),
+            Route("/robots.txt", robots),
             Mount("/static", StaticFiles(directory=STATIC), name="static"),
         ]
     )
