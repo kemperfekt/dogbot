@@ -1,6 +1,6 @@
 # Quality goals
 
-The quality attributes that matter most for DogBot, in order of priority, and how each is checked ([fruehlux ADR-0016](https://github.com/kemperfekt/fruehlux/blob/main/content/adr/0016-quality-baseline-across-projects.md) §3.1). A story names the goals it affects in its Definition of Done; every pull request states `Quality goals: none | <IDs> checked`.
+The quality attributes that matter most for DogBot, in order of priority, and how each is checked ([fruehlux ADR-0016](https://github.com/kemperfekt/fruehlux/blob/main/docs/architecture/adr/0016-quality-baseline-across-projects.md) §3.1). A story names the goals it affects in its Definition of Done; every pull request states `Quality goals: none | <IDs> checked`.
 
 A goal without an automated check is marked as a **gap**, with the story that closes it.
 

@@ -1,6 +1,6 @@
 # Shared building blocks
 
-DogBot shares some building blocks with other projects by the same author, [fruehlux](https://github.com/kemperfekt/fruehlux) and [Klarflux](https://github.com/kemperfekt/klarflux). This list records where each one comes from and whether it still matches its origin; the rules are in [fruehlux ADR-0012](https://github.com/kemperfekt/fruehlux/blob/main/content/adr/0012-shared-building-blocks.md). Check it before changing a building block listed here, and update it in the same pull request.
+DogBot shares some building blocks with other projects by the same author, [fruehlux](https://github.com/kemperfekt/fruehlux) and [Klarflux](https://github.com/kemperfekt/klarflux). This list records where each one comes from and whether it still matches its origin; the rules are in [fruehlux ADR-0012](https://github.com/kemperfekt/fruehlux/blob/main/docs/architecture/adr/0012-shared-building-blocks.md). Check it before changing a building block listed here, and update it in the same pull request.
 
 **Status:** *same* (identical to the origin), *adapted* (same principle, project-specific content), *diverging* (deliberately different).
 
