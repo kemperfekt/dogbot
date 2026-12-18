@@ -8,6 +8,7 @@ DogBot shares some building blocks with other projects by the same author, [frue
 | --- | --- | --- | --- | --- |
 | No tool attribution, commit identity | `CLAUDE.md` (rules), `.claude/settings.json` | Klarflux | same | – |
 | Commit hygiene check | `tools/check_commit_hygiene.py`, `tests/test_commit_hygiene.py` | Klarflux | same | Taken from fruehlux. |
+| Public write guard (no open weaknesses in public places) | `CLAUDE.md` (guardrail 10), `SECURITY.md`, `tools/public_write_guard.py`, `tests/test_public_write_guard.py`, `.claude/settings.json` (hook) | fruehlux | same | – |
 | Removal of tool attribution | `tools/strip_attribution.py`, `tests/test_strip_attribution.py`, `.github/workflows/strip-attribution.yml` | Klarflux | adapted | Taken from fruehlux, which also removes the leading "requested by" header. |
 | Commit hygiene CI job | `.github/workflows/ci.yml`, job *Commit hygiene* | Klarflux | adapted | Hardened as in fruehlux; a push that opens a branch, or a force push whose old head is no longer in the repository, checks only its newest commit, because older history carries attribution trailers. The force-push case is new in DogBot; to flow back to fruehlux. |
 | Pull request title check | `tools/check_pr_title.py`, `tests/test_pr_title.py`, CI job *Commit hygiene* | Klarflux | same | – |
