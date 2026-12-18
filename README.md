@@ -37,7 +37,7 @@ A test set of 21 scenarios with 163 criteria is the yardstick ([ADR-005](docs/ad
 | Answer time p50 / p95 | 2.4 s / 4.1 s | ≤ 8 s |
 | Model cost per conversation | about 0.015 USD | ≤ 0.05 USD |
 
-Reports are in [`evaluation/reports/`](evaluation/reports/), quality goals in [`docs/quality.md`](docs/quality.md). Every change to prompt, knowledge or model is measured again before it is merged.
+Reports are in [`evaluation/reports/`](evaluation/reports/), quality goals in [`docs/quality.md`](docs/quality.md). Every change to prompt, knowledge or model is measured again before it is merged. Outcome KPIs for the project page are in [`docs/outcome-kpis.md`](docs/outcome-kpis.md).
 
 ## Start, stop and deploy
 
