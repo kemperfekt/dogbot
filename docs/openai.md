@@ -6,13 +6,14 @@ How DogBot uses the OpenAI API (ADR-008) and how the account is set up so that c
 
 | Item | Setting | Why |
 | --- | --- | --- |
-| Project | One project `dogbot` for everything DogBot | Usage, limits and keys in one place |
-| Key `dogbot` | One key for CI and runtime (Philipp, 2026-12-09): GitHub secret `OPENAI_API_KEY` for the workflows *Evaluation*, *OpenAI smoke test* and *Spike knowledge*, and the Kubernetes secret on fruehlux (fruehlux: secret `OPENAI_API_KEY` of the environment `production` in kemperfekt/fruehlux, encrypted into the cluster by its workflow *Encrypt secrets*) | One key is simpler to rotate and hand over; the project limit caps both uses together |
-| Key lifetime | 90 days (created 2026-12-09); renew before 2027-03-09 in both places | Expiring keys limit the damage of a leak |
-| Key permissions | Restricted: model requests (Responses) and model list only | Smallest rights a key needs |
-| Monthly budget | 20 USD in total | Philipp's frame (2026-12-09) |
+| Projects | `dogbot` for the chat at runtime, `dogbot-ci` for CI (Philipp, 2026-12-20, replaces one project and one key of 2026-12-09) | Each use has its own budget: a leaked CI key cannot stop the chat, and the chat cannot use up the evaluations |
+| Key `wuffchat-app` | Project `dogbot`, runtime only: fruehlux secret `OPENAI_API_KEY` of the environment `production` in kemperfekt/fruehlux, encrypted into the cluster by its workflow *Encrypt secrets* | The chat's key never reaches a workflow of this repository |
+| Key `dogbot-ci` | Project `dogbot-ci`, CI only: GitHub secret `OPENAI_API_KEY` of this repository for the workflows *Evaluation*, *Grounding*, *OpenAI smoke test* and *Spike knowledge* | Workflows of this repository hold only a key with a small budget |
+| Key lifetime | `wuffchat-app` 90 days (created 2026-12-20): renew before 2027-03-20, run *Encrypt secrets* in fruehlux and change the annotation `fruehlux/secrets-updated` in `apps/dogbot/deployment.yaml` there, so that the pod reads the new key. `dogbot-ci`: as shown on the key page | Expiring keys limit the damage of a leak |
+| Key permissions | Restricted: model requests (Responses, chat completions) and model list only | Smallest rights a key needs; the smoke test lists the models |
+| Monthly budget | 20 USD for `dogbot`, 5 USD for `dogbot-ci` | Philipp's frame (2026-12-09, 2026-12-20) |
 | Limit per key | none; the project limit applies | A key limit below the month's usage blocks at once (happened on 2026-12-09) |
-| Project limit | 20 USD per month, enforced | Hard stop for the whole project |
+| Project limit | Enforced: 20 USD per month for `dogbot`, 5 USD for `dogbot-ci` | Hard stop per project |
 | Budget alert | E-mail at 50 % and 80 % of the project limit | Philipp sees the spend before it stops the work |
 | Credits | Prepaid balance of at least the monthly budget; auto-recharge off | No surprise charges |
 
@@ -32,11 +33,11 @@ Prices are in `evaluation/cost.py`. Measured on 2026-12-09 with Balu `gpt-5.4-mi
 | Chat at runtime, a trial conversation of 5 messages | about 0.07 USD |
 | Chat at runtime, daily budget of the app (`dogbot/limits.py`) | at most 0.50 USD a day, about 15 USD a month |
 
-About two thirds of a run is Balu's answers: every answer sends the system prompt and the whole knowledge base (about 60,000 tokens, ADR-009); the prompt cache makes repeated input about ten times cheaper. Within the 20 USD project limit, that is about ten score gates a month plus smoke runs, minus what the app uses at runtime.
+About two thirds of a run is Balu's answers: every answer sends the system prompt and the whole knowledge base (about 60,000 tokens, ADR-009); the prompt cache makes repeated input about ten times cheaper. Within the 5 USD limit of `dogbot-ci`, that is about four score gates a month plus smoke runs; the app's daily budget stays within the 20 USD of `dogbot`.
 
-## Trade-off of one key
+## Two projects, two keys
 
-CI and runtime share one key and one budget: a runaway runtime can use up the budget for evaluations, and a leaked key from the cluster also works for CI. The project limit caps the damage at 20 USD a month; rotating the key means updating both the GitHub secret and the Kubernetes secret.
+Until 2026-12-20, CI and runtime shared one key and one budget. Since then each has its own project, key and limit: rotating the chat's key touches only fruehlux, rotating the CI key only the GitHub secret of this repository. The cost is a second project to watch and a smaller budget for evaluations; raise the limit of `dogbot-ci` when a month needs more score gates.
 
 ## Rules for spending
 
