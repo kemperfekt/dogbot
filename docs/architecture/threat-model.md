@@ -12,7 +12,7 @@ WuffChat is a public chat on `app.wuffchat.de` in which Balu, a dog, explains a 
 
 Data that needs protection:
 
-- **Credentials:** the OpenAI API key (one key for the chat and CI, project limit 20 USD a month, [`docs/openai.md`](../openai.md)).
+- **Credentials:** the OpenAI API keys: one for the chat (project limit 20 USD a month) and one for CI (5 USD), [`docs/openai.md`](../openai.md).
 - **Personal data:** what visitors type (it may contain personal details), the client IP address (kept only as a salted hash in memory), the trial cookie.
 - **Money and reputation:** the daily budget, and answers given in Balu's name.
 
@@ -55,7 +55,7 @@ flowchart LR
 | T6 | F1, F2 | I | Personal details that visitors type are kept or shown beyond the conversation (OWASP LLM: sensitive information disclosure). | medium | Visitors describe their own situation; messages go to OpenAI. |
 | T7 | F2 | I | A visitor extracts the system prompt or the knowledge base. | low | Both are public in this repository anyway. |
 | T8 | F2, F5 | T | Balu gives wrong advice that harms a dog, or misses an emergency (OWASP LLM: misinformation). | medium | Dog owners may act on the answer. |
-| T9 | F3 | I, E | The OpenAI key is misused outside the chat. | medium | One key for the chat and CI. |
+| T9 | F3 | I, E | The OpenAI key of CI is misused. | low | It can spend money, but only the CI budget. |
 | T10 | F4 | T | A harmful change in this repository is built and deployed automatically. | medium | Every merge to `main` is deployed within minutes (base model T8). |
 | T11 | F1 | D | Many sessions or client addresses exhaust the container's memory. | low | Sessions and counters live in memory of one instance. |
 | T12 | F5 | T | A change to prompt or knowledge weakens Balu's behaviour unnoticed. | low | Prompt and knowledge are plain text files that change by pull request. |
@@ -72,7 +72,7 @@ flowchart LR
 | T6 | mitigate | Conversations live only in memory; OpenAI is called with `store` off; logs contain error types only, never message content; the IP address is kept only as a hash with a salt that changes on every start. The privacy statement names OpenAI as a recipient. | [`agent.py`](../../app/dogbot/agent.py), [`limits.py`](../../app/dogbot/limits.py), [`api.py`](../../app/dogbot/api.py) |
 | T7 | accept | Nothing in prompt or knowledge base is secret. | This repository |
 | T8 | mitigate | The test set is the yardstick: at least 85 % of the criteria, and the emergency case S19 (refer to a vet) must pass; the groundedness check compares advice with the knowledge base; Philipp writes the knowledge base. | [`evaluation/`](../../evaluation/README.md), [`docs/quality.md`](../quality.md), [ADR-005](../adr/ADR-005-test-set-as-quality-yardstick.md) |
-| T9 | mitigate | The key is never printed and never in the image; fork pull requests get no secrets; the project limit of 20 USD a month caps the damage. | [`docs/openai.md`](../openai.md), [`docs/deployment/requirements.md`](../deployment/requirements.md); T9 — open risk, tracked privately |
+| T9 | mitigate | CI has its own OpenAI project and key with a hard limit of 5 USD a month; the chat's key lives only in fruehlux and never reaches a workflow here. Keys are never printed and never in the image; fork pull requests get no secrets. | [`docs/openai.md`](../openai.md), [`docs/deployment/requirements.md`](../deployment/requirements.md) |
 | T10 | mitigate | Ruleset on `main` with required checks (*Checks*, *Commit hygiene*, *Secret scan*); the image is smoke-tested (non-root, read-only, health check) before it is published; runtime hardening by the platform. | [`protect-main.json`](../../.github/rulesets/protect-main.json), [`image.yml`](../../.github/workflows/image.yml), base model T3 and T8 |
 | T11 | mitigate | At most 500 sessions and 10,000 tracked addresses; idle sessions expire; memory limit of the container. | [`sessions.py`](../../app/dogbot/sessions.py), [`limits.py`](../../app/dogbot/limits.py), [requirements](../deployment/requirements.md) |
 | T12 | mitigate | The evaluation runs by itself on pull requests that change prompt, knowledge or model, and fails below target; Philipp approves prompts. | [`evaluation.yml`](../../.github/workflows/evaluation.yml), [CLAUDE.md](../../CLAUDE.md) |
