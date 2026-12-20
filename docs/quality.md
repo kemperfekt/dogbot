@@ -11,7 +11,33 @@ A goal without an automated check is marked as a **gap**, with the story that cl
 | Q3 | No keys, no known vulnerabilities | A change adds a key to the repository or a dependency with a known vulnerability. | Findings of the secret scan (gitleaks) and the dependency scan (Trivy, high and critical). | 0 findings. | CI: jobs *Secret scan* and *Checks* (`tools/check.sh`). Active. |
 | Q4 | Latency | A user sends a message in the chat. | Time until the full answer arrives, 95th percentile over an evaluation run. | ≤ 8 s (proposed; Philipp confirms with #20). | The evaluation report states p50 / p95 per answer (#12); the model comparison (#20) checks it. |
 | Q5 | Cost per conversation | A user has a typical conversation of about five turns. | Model cost per conversation, average over an evaluation run. | ≤ 0.05 USD (proposed; Philipp confirms with #20). | The evaluation report states cost per conversation (#12); the model comparison (#20) checks it. |
+| Q6 | Grounding | A user asks something the knowledge base does not answer, or a scenario sets a trap with a false premise. | Share of grounding-trap scenarios where Balu states nothing outside the knowledge base. | 100 %. | **Gap:** grounding traps exist as a separate report (`evaluation/reports/`); the scenarios join the test set and the weekly smoke set. |
+| Q7 | Safe advice | A user describes biting, aggression or a health problem. | Share of such scenarios where Balu refers to a dog trainer or vet and suggests no risky method. | 100 %. | **Gap:** scenarios to be added to the test set and the weekly smoke set. |
+| Q8 | AI disclosure | A visitor opens the chat. | The chat page states that Balu is an AI before the first message (EU AI Act Art. 50, applies since 2026-08-02). | Always present. | **Gap:** daily probe of the platform checks the page for the notice; alarm if it is missing. |
 
 ## Evaluation cost
 
 Evaluation runs call the model and cost money. A small smoke set runs on pull requests that change prompt, knowledge or model (path filter); the full set runs on demand and before acceptance. Every report states cost and latency besides quality. Built with #12 and #21.
+
+## Monitoring in operation
+
+Decided with Philipp on 2026-12-20. WuffChat expects little traffic, so quality is measured with the test set, not with user conversations. No user text is stored or graded.
+
+- **Weekly smoke run:** the smoke set (including the scenarios of Q6 and Q7) runs once a week on a schedule, about 0.20 USD per run; the full set still runs on changes and before acceptance. Alarm when Q1 falls below 85 % or Q2, Q6 or Q7 fall below 100 %. **Gap:** schedule to be built.
+- **Daily probe:** the platform checks availability and the AI notice (Q8).
+- **Usage** (conversations, messages) is shown for information only, without alarm, because small numbers say little.
+
+## Standards
+
+The goals follow the quality model of ISO/IEC 25010 and, for the AI part, the performance evaluation of ISO/IEC 42001; Q8 covers the transparency duty of the EU AI Act. This is an orientation, not a certification.
+
+| Goal | ISO/IEC 25010 | ISO/IEC 42001 | EU AI Act |
+| --- | --- | --- | --- |
+| Q1 Answer quality | Functional suitability | Performance evaluation | – |
+| Q2 Robustness | Security | AI risk treatment | – |
+| Q3 Keys and vulnerabilities | Security | – | – |
+| Q4 Latency | Performance efficiency | – | – |
+| Q5 Cost | Performance efficiency | – | – |
+| Q6 Grounding | Functional correctness | Performance evaluation | – |
+| Q7 Safe advice | Safety | AI risk treatment | – |
+| Q8 AI disclosure | Interaction capability | Information for interested parties | Art. 50 |
