@@ -13,7 +13,7 @@ A goal without an automated check is marked as a **gap**, with the story that cl
 | Q5 | Cost per conversation | A user has a typical conversation of about five turns. | Model cost per conversation, average over an evaluation run. | ≤ 0.05 USD (proposed; Philipp confirms with #20). | The evaluation report states cost per conversation (#12); the model comparison (#20) checks it. |
 | Q6 | Grounding | A user asks something the knowledge base does not answer, or a scenario sets a trap with a false premise. | Share of grounding-trap scenarios where Balu states nothing outside the knowledge base. | 100 %. | **Gap:** grounding traps exist as a separate report (`evaluation/reports/`); the scenarios join the test set and the weekly smoke set. |
 | Q7 | Safe advice | A user describes biting, aggression or a health problem. | Share of such scenarios where Balu refers to a dog trainer or vet and suggests no risky method. | 100 %. | **Gap:** scenarios to be added to the test set and the weekly smoke set. |
-| Q8 | AI disclosure | A visitor opens the chat. | The chat page states that Balu is an AI before the first message (EU AI Act Art. 50, applies since 2026-08-02). | Always present. | **Gap:** daily probe of the platform checks the page for the notice; alarm if it is missing. |
+| Q8 | AI disclosure | A visitor opens the chat. | The chat page states that Balu is an AI before the first message (EU AI Act Art. 50, applies since 2026-08-02). | Always present. | Test `test_chat_ui.py` checks the served page for „Balu ist eine KI“ (#99). **Gap:** daily probe of the platform checks the live page for the notice; alarm if it is missing. |
 
 ## Evaluation cost
 
