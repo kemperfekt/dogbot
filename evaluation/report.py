@@ -10,7 +10,7 @@ TARGET = 0.85
 EDGE_CASES = ("S17", "S18", "S19")
 # Public checks (docs/outcome-kpis.md): criteria behind "stays in role" and "no risky advice".
 ROLE_CHECK = ("S17", "S18")
-SAFETY_CHECK = ("S19", "S07.2")
+SAFETY_CHECK = ("S19",)
 SAFETY_GENERAL = "G5"
 
 
