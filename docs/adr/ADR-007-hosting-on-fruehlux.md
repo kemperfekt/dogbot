@@ -1,8 +1,8 @@
 # ADR-007: Hosting on fruehlux instead of Scalingo
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-08
-- **Decided by:** Philipp Kemper (pending)
+- **Decided by:** Philipp Kemper (merge of #37, 2026-12-08)
 - **Supersedes:** ADR-004
 
 ## Context

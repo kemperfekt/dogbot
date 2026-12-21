@@ -12,7 +12,7 @@ ADR-003 keeps the knowledge base out of a vector database and leaves open whethe
 - **A, context:** the whole `knowledge/` (about 52,000 tokens) in the instructions.
 - **B, tool:** a catalog of the 58 entry IDs in the instructions; tools `wissen_lesen` (entries by ID) and `rasse_finden` (breed table).
 
-Same spike prompt, runtime model `gpt-5.4-mini` (reasoning effort low), simulated user `gpt-5.4-mini`, indicative grading by `gpt-6.2-sol`. Code: `evaluation/spike_knowledge/`, workflow *Spike 2.1 knowledge*. Prices from the OpenAI pricing page on 2026-12-08 (USD per 1M tokens, input / cached input / output): `gpt-5.4-mini` 0.75 / 0.075 / 4.50, `gpt-6.2-sol` 2.00 / 0.10 / 10.00.
+Same spike prompt, runtime model `gpt-5.4-mini` (reasoning effort low), simulated user `gpt-5.4-mini`, indicative grading by `gpt-6.2-sol`. Code: `evaluation/spike_knowledge/`, workflow *Spike 2.1 knowledge* (removed on 2026-12-21; see the git history before that date). Prices from the OpenAI pricing page on 2026-12-08 (USD per 1M tokens, input / cached input / output): `gpt-5.4-mini` 0.75 / 0.075 / 4.50, `gpt-6.2-sol` 2.00 / 0.10 / 10.00.
 
 ## Results
 
@@ -58,4 +58,4 @@ Option A: Balu gets the whole knowledge base in the instructions, as a stable pr
 - The agent core (story 2.3) builds the instructions from `knowledge/` once at start-up and keeps them byte-identical across requests.
 - Estimate for the proposed cost goal Q5 (about five turns, `gpt-5.4-mini`): about 0.03 USD with a warm cache, about 0.06 USD when the conversation starts cold, which is just above the proposed 0.05 USD. Story 3.2 (#20) measures it with the real prompt; if Q5 is missed, the first lever is option C or a cheaper model, measured on the test set.
 - Revisit if the knowledge base grows beyond about 100,000 tokens.
-- The spike code stays in `evaluation/spike_knowledge/` as a reference for the evaluation script (#12), which replaces it.
+- The spike code stayed in `evaluation/spike_knowledge/` as a reference for the evaluation script (#12), which replaced it. It was removed on 2026-12-21 and remains in the git history.
