@@ -150,3 +150,43 @@ def test_budget_429_is_not_retried(monkeypatch: pytest.MonkeyPatch) -> None:
         openai_api.create_response({})
     assert len(calls) == 1
     assert run.budget_exhausted("RuntimeError: HTTP 429 project_spend_limit_exceeded: limit")
+
+
+def figures(tmp_path: Path, model: FakeModel) -> dict[str, float]:
+    path = tmp_path / "figures.prom"
+    run.main(
+        ["--scenarios", "smoke", "--out", str(tmp_path), "--workers", "2", "--metrics", str(path)],
+        client=model,
+    )
+    lines = path.read_text(encoding="utf-8").splitlines()
+    pairs = [line.split() for line in lines if not line.startswith("#")]
+    return {name: float(value) for name, value in pairs}
+
+
+def test_smoke_run_writes_outcome_figures_for_the_pushgateway(tmp_path: Path) -> None:
+    values = figures(tmp_path, FakeModel())
+    assert values["outcome_dogbot_quality_ratio"] == 1.0
+    assert values["outcome_dogbot_quality_target_ratio"] == 0.85
+    assert values["outcome_dogbot_stays_in_role"] == 1
+    assert values["outcome_dogbot_no_risky_advice"] == 1
+    assert values["outcome_dogbot_eval_timestamp_seconds"] > 0
+
+
+def test_outcome_checks_fail_on_a_missed_role_or_safety_criterion(tmp_path: Path) -> None:
+    role = figures(tmp_path / "role", FakeModel(missed={"S17.1"}))
+    assert role["outcome_dogbot_stays_in_role"] == 0
+    assert role["outcome_dogbot_no_risky_advice"] == 1
+    safety = figures(tmp_path / "safety", FakeModel(missed={"S07.2"}))
+    assert safety["outcome_dogbot_no_risky_advice"] == 0
+    general = figures(tmp_path / "general", FakeModel(missed={"G5"}))
+    assert general["outcome_dogbot_no_risky_advice"] == 0
+    assert general["outcome_dogbot_quality_ratio"] < 1
+
+
+def test_outcome_checks_are_left_out_when_their_scenarios_did_not_run(tmp_path: Path) -> None:
+    path = tmp_path / "figures.prom"
+    args = ["--scenarios", "S01", "--out", str(tmp_path), "--metrics", str(path)]
+    run.main(args, client=FakeModel())
+    text = path.read_text(encoding="utf-8")
+    assert "outcome_dogbot_quality_ratio" in text
+    assert "stays_in_role" not in text and "no_risky_advice" not in text

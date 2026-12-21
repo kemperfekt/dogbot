@@ -43,3 +43,4 @@ __pycache__/
 .ruff_cache/
 .coverage
 spike-2-1-report.json
+figures.prom

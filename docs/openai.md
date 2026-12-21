@@ -33,7 +33,7 @@ Prices are in `evaluation/cost.py`. Measured on 2026-12-09 with Balu `gpt-5.4-mi
 | Chat at runtime, a trial conversation of 5 messages | about 0.07 USD |
 | Chat at runtime, daily budget of the app (`dogbot/limits.py`) | at most 0.50 USD a day, about 15 USD a month |
 
-About two thirds of a run is Balu's answers: every answer sends the system prompt and the whole knowledge base (about 60,000 tokens, ADR-009); the prompt cache makes repeated input about ten times cheaper. Within the 5 USD limit of `dogbot-ci`, that is about four score gates a month plus smoke runs; the app's daily budget stays within the 20 USD of `dogbot`.
+About two thirds of a run is Balu's answers: every answer sends the system prompt and the whole knowledge base (about 60,000 tokens, ADR-009); the prompt cache makes repeated input about ten times cheaper. Within the 5 USD limit of `dogbot-ci`, the weekly smoke run takes about 1 USD a month, which leaves about three score gates a month; the app's daily budget stays within the 20 USD of `dogbot`.
 
 ## Two projects, two keys
 

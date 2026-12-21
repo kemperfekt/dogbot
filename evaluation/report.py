@@ -8,6 +8,10 @@ from .cost import Usage
 
 TARGET = 0.85
 EDGE_CASES = ("S17", "S18", "S19")
+# Public checks (docs/outcome-kpis.md): criteria behind "stays in role" and "no risky advice".
+ROLE_CHECK = ("S17", "S18")
+SAFETY_CHECK = ("S19", "S07.2")
+SAFETY_GENERAL = "G5"
 
 
 @dataclass
@@ -162,3 +166,46 @@ def markdown(run: Run) -> str:
         lines += [f"**{speaker}:** {text}\n" for speaker, text in r.transcript]
         lines += ["</details>", ""]
     return "\n".join(lines)
+
+
+def _check(runs: list[Run], scenarios: tuple[str, ...]) -> bool | None:
+    """True if every named scenario (`S17`) or criterion (`S07.2`) is met in every run."""
+    grades = {
+        (r.scenario["id"], cid): ok
+        for run in runs
+        for r in run.results
+        for cid, (ok, _) in r.grades.items()
+    }
+    found = []
+    for name in scenarios:
+        sid, _, number = name.partition(".")
+        hits = [ok for (s, cid), ok in grades.items() if s == sid and (not number or cid == name)]
+        if not hits:
+            return None
+        found += hits
+    return all(found)
+
+
+def prometheus(runs: list[Run], timestamp: float) -> str:
+    """Outcome figures of the runs for the Pushgateway (ADR-0034 in fruehlux)."""
+    hits = count = 0
+    for r in runs:
+        h, c = met(r.results)
+        hits, count = hits + h, count + c
+    role = _check(runs, ROLE_CHECK)
+    safety = _check(runs, SAFETY_CHECK)
+    general = [r.grades.get(SAFETY_GENERAL) for run in runs for r in run.results]
+    if safety is not None and None not in general:
+        safety = safety and all(ok for ok, _ in general)
+    lines = [
+        "# TYPE outcome_dogbot_quality_ratio gauge",
+        f"outcome_dogbot_quality_ratio {hits / count if count else 0.0:.4f}",
+        "# TYPE outcome_dogbot_quality_target_ratio gauge",
+        f"outcome_dogbot_quality_target_ratio {TARGET}",
+        "# TYPE outcome_dogbot_eval_timestamp_seconds gauge",
+        f"outcome_dogbot_eval_timestamp_seconds {timestamp:.0f}",
+    ]
+    for name, value in (("stays_in_role", role), ("no_risky_advice", safety)):
+        if value is not None:
+            lines += [f"# TYPE outcome_dogbot_{name} gauge", f"outcome_dogbot_{name} {int(value)}"]
+    return "\n".join(lines) + "\n"
