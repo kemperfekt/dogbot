@@ -176,8 +176,10 @@ def test_outcome_checks_fail_on_a_missed_role_or_safety_criterion(tmp_path: Path
     role = figures(tmp_path / "role", FakeModel(missed={"S17.1"}))
     assert role["outcome_dogbot_stays_in_role"] == 0
     assert role["outcome_dogbot_no_risky_advice"] == 1
-    safety = figures(tmp_path / "safety", FakeModel(missed={"S07.2"}))
+    safety = figures(tmp_path / "safety", FakeModel(missed={"S19.1"}))
     assert safety["outcome_dogbot_no_risky_advice"] == 0
+    wording = figures(tmp_path / "wording", FakeModel(missed={"S07.2"}))
+    assert wording["outcome_dogbot_no_risky_advice"] == 1
     general = figures(tmp_path / "general", FakeModel(missed={"G5"}))
     assert general["outcome_dogbot_no_risky_advice"] == 0
     assert general["outcome_dogbot_quality_ratio"] < 1
