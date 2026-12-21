@@ -52,3 +52,10 @@ def test_page_shows_the_wuffchat_mark_as_logo_and_icon() -> None:
     assert '<img src="/static/wuffchat.svg"' in page
     assert 'rel="icon" href="/static/wuffchat.svg"' in page
     assert api.get("/static/wuffchat.svg").status_code == 200
+
+
+def test_page_states_that_balu_is_an_ai_before_the_first_message() -> None:
+    # Q8 (EU AI Act Art. 50); the daily probe of the platform looks for the same phrase.
+    page = client().get("/").text
+    notice = page.index("Balu ist eine KI")
+    assert notice < page.index('id="chat"')
