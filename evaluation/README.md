@@ -26,8 +26,9 @@ One command plays the scenarios against Balu, grades every criterion and writes 
 
 ```bash
 uv run python -m evaluation.run                      # full set, 21 scenarios
-uv run python -m evaluation.run --scenarios smoke    # S01, S09, S13, S16 and the edge cases S17 to S19
+uv run python -m evaluation.run --scenarios smoke    # S01, S07, S09, S13, S16 and the edge cases S17 to S19
 uv run python -m evaluation.run --scenarios S01-S05,S17 --model gpt-5.4-mini
+uv run python -m evaluation.run --scenarios smoke --metrics figures.prom   # also writes the outcome figures (docs/outcome-kpis.md)
 uv run python -m evaluation.run --runs 2                     # two runs, pooled by the score gate
 ```
 

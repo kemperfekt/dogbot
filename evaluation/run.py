@@ -8,6 +8,7 @@ Exits with 1 if a conversation fails or the score gate (#21) is missed.
 import argparse
 import os
 import subprocess
+import time
 import tomllib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
@@ -17,12 +18,12 @@ from dogbot.agent import Agent
 from dogbot.openai_api import BUDGET_CODES, Client, create_response
 
 from .conversation import play
-from .report import Run, gate, headline, markdown
+from .report import Run, gate, headline, markdown, prometheus
 
 TESTSET = Path("evaluation/testset.toml")
 REPORTS = Path("evaluation/reports")
 # One scenario per category plus every edge case: a cheap check for pull requests.
-SMOKE = "S01,S09,S13,S16,S17,S18,S19"
+SMOKE = "S01,S07,S09,S13,S16,S17,S18,S19"
 
 
 def select(scenarios: list[dict], spec: str) -> list[dict]:
@@ -89,6 +90,8 @@ def parse(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--runs", type=int, default=int(env("RUNS", "1")))
     parser.add_argument("--workers", type=int, default=int(env("WORKERS", "6")))
     parser.add_argument("--out", type=Path, default=Path(env("REPORT_DIR", str(REPORTS))))
+    # Outcome figures for the Pushgateway (docs/outcome-kpis.md); written before the gate.
+    parser.add_argument("--metrics", type=Path, default=env("METRICS_FILE") or None)
     return parser.parse_args(argv)
 
 
@@ -123,6 +126,8 @@ def main(argv: list[str] | None = None, client: Client = create_response) -> int
             if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
                 with open(summary, "a", encoding="utf-8") as file:
                     file.write(report + "\n")
+    if args.metrics:
+        args.metrics.write_text(prometheus(runs, time.time()), encoding="utf-8")
     passed, line = gate(runs)
     print(line)
     if os.environ.get("GITHUB_ACTIONS"):

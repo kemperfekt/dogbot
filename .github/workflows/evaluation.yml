@@ -11,10 +11,22 @@ name: Evaluation
 # the label again. The key is only read from the environment and never printed. The job
 # fails when the score gate (#21) is missed: pooled score of all runs below 85 % or an
 # edge case S17 to S19 missed in any run. On demand it pools two runs by default.
+#
+# Once a week the smoke set runs on a schedule (about 0.25 USD, docs/quality.md) and
+# its outcome figures go to the Pushgateway on the platform's NAS (fruehlux ADR-0034,
+# docs/outcome-kpis.md). A separate job pushes them: it joins the tailnet as an
+# ephemeral node under tag:metrics, which reaches only Prometheus and the Pushgateway,
+# and it never sees the OpenAI key. Its trust credential accepts only the main branch.
 
 on:
+  schedule:
+    - cron: "23 4 * * 1"
   workflow_dispatch:
     inputs:
+      publish:
+        description: Push the outcome figures to the Pushgateway (smoke set on main only)
+        type: boolean
+        default: false
       scenarios:
         description: "all, smoke, or IDs and ranges such as S01-S05,S17"
         default: all
@@ -50,11 +62,14 @@ jobs:
     if: github.event.action != 'labeled' || github.event.label.name == 'evaluate'
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    outputs:
+      figures: ${{ steps.figures.outputs.figures }}
     env:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       SCENARIOS: ${{ inputs.scenarios || 'smoke' }}
       BALU_MODEL: ${{ inputs.model || 'gpt-5.4-mini' }}
       RUNS: ${{ inputs.runs || '1' }}
+      METRICS_FILE: figures.prom
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -64,3 +79,51 @@ jobs:
         run: uv sync --locked
       - name: Run evaluation
         run: uv run python -m evaluation.run
+      - name: Keep the outcome figures
+        id: figures
+        if: always()
+        run: |
+          if [ -f "$METRICS_FILE" ]; then
+            echo "figures=$(base64 -w0 "$METRICS_FILE")" >> "$GITHUB_OUTPUT"
+          fi
+
+  outcome:
+    name: Push outcome figures
+    needs: evaluation
+    if: >-
+      always() && needs.evaluation.outputs.figures != '' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || (inputs.publish && inputs.scenarios == 'smoke'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check the set-up
+        id: setup
+        env:
+          CLIENT_ID: ${{ vars.TAILSCALE_METRICS_CLIENT_ID }}
+          NAS: ${{ vars.NAS_TAILNET_ADDRESS }}
+        run: |
+          if [ -n "$CLIENT_ID" ] && [ -n "$NAS" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::TAILSCALE_METRICS_CLIENT_ID or NAS_TAILNET_ADDRESS not set (docs/outcome-kpis.md); figures not pushed."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Join the tailnet
+        if: steps.setup.outputs.ready == 'true'
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ vars.TAILSCALE_METRICS_CLIENT_ID }}
+          audience: api.tailscale.com/${{ vars.TAILSCALE_METRICS_CLIENT_ID }}
+          tags: tag:metrics
+      - name: Push to the Pushgateway
+        if: steps.setup.outputs.ready == 'true'
+        env:
+          FIGURES: ${{ needs.evaluation.outputs.figures }}
+          NAS: ${{ vars.NAS_TAILNET_ADDRESS }}
+        run: |
+          echo "$FIGURES" | base64 -d | tee figures.prom
+          curl --fail --silent --show-error --retry 3 --retry-all-errors --max-time 30 \
+            --data-binary @figures.prom "http://$NAS:9091/metrics/job/outcome_dogbot"
