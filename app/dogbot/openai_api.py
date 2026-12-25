@@ -45,6 +45,8 @@ def create_response(body: dict, attempts: int = 5) -> tuple[dict, float]:
                 time.sleep(2**attempt * 3)
                 continue
             label = f" {code}" if budget else ""
+            if error.code in (401, 403):  # the text may quote the key
+                raise RuntimeError(f"HTTP {error.code}: {code or 'no code'}") from None
             raise RuntimeError(
                 f"HTTP {error.code}{label}: {detail.get('message', 'no message')}"
             ) from None

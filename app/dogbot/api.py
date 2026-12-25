@@ -58,10 +58,11 @@ PAGE_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
 }
+POLICY = [(name.lower().encode(), value.encode()) for name, value in PAGE_HEADERS.items()]
 
 
-class NoIndex:
-    """Adds X-Robots-Tag to every response, also to static files and errors."""
+class ResponseHeaders:
+    """Adds X-Robots-Tag and the page policy to every response, also to static files."""
 
     def __init__(self, app: ASGIApp):
         self.app = app
@@ -69,7 +70,7 @@ class NoIndex:
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         async def tagged(message: Message) -> None:
             if message["type"] == "http.response.start":
-                message["headers"] = [*message["headers"], NO_ROBOTS]
+                message["headers"] = [*message["headers"], NO_ROBOTS, *POLICY]
             await send(message)
 
         await self.app(scope, receive, tagged)
@@ -124,14 +125,11 @@ def create_app(
                 request.headers.get("x-forwarded-for"), request.client and request.client.host
             )
         )
-        if over := rate.check(visitor):
-            reason, retry = over
-            text = {
-                "ip": "Too many messages; please wait a moment.",
-                "day": resting,
-            }[reason]
+        if retry := rate.check(visitor):
             return JSONResponse(
-                {"error": text}, status_code=429, headers={"Retry-After": str(retry)}
+                {"error": "Too many messages; please wait a moment."},
+                status_code=429,
+                headers={"Retry-After": str(retry)},
             )
         raw = b""
         async for chunk in request.stream():
@@ -150,38 +148,57 @@ def create_app(
             return error(400, "Field 'session_id' must be a string.")
         if len(message) > limits.MAX_MESSAGE_CHARS:
             return error(413, f"Message longer than {limits.MAX_MESSAGE_CHARS} characters.")
-        if session_id is None:
-            used = limits.trials_used(request.cookies.get(limits.TRIAL_COOKIE))
-            if used >= limits.TRIALS_PER_VISITOR or not trials.allowed(visitor):
+        session_id = session_id or None  # an empty id starts a new conversation as well
+        history, trial = [], None
+        if session_id:
+            try:
+                history = sessions.take(session_id)
+            except Busy:
+                return error(409, "Balu is still answering the previous message.")
+            if history is None:
+                return error(404, "Unknown or expired session; start without session_id.")
+            if sum(item.get("role") == "user" for item in history) >= limits.MAX_TURNS:
+                sessions.finish(session_id, None)
                 return trial_over()
-        if budget.exhausted():
+        else:
+            used = limits.trials_used(request.cookies.get(limits.TRIAL_COOKIE))
+            if used < limits.TRIALS_PER_VISITOR:
+                trial = trials.take(visitor)
+            if trial is None:
+                return trial_over()
+        # Everything is checked; only now does the request count against the day.
+        reserved = budget.reserve()
+        if not reserved or not rate.take_day():
+            if reserved:
+                budget.settle(0.0)
+            if trial is not None:
+                trials.release(visitor, trial)
+            if session_id:
+                sessions.finish(session_id, None)
             return JSONResponse(
                 {"error": resting}, status_code=429, headers={"Retry-After": "3600"}
             )
-        session_id = session_id or sessions.start()
-        try:
-            history = sessions.take(session_id)
-        except Busy:
-            return error(409, "Balu is still answering the previous message.")
-        if history is None:
-            return error(404, "Unknown or expired session; start without session_id.")
-        if sum(item.get("role") == "user" for item in history) >= limits.MAX_TURNS:
-            sessions.finish(session_id, None)
-            return trial_over()
+        if session_id is None:
+            session_id = sessions.start()
+            sessions.take(session_id)
         turn = [{"role": "user", "content": message.strip()}]
         new_items = None
+        spent = limits.UNKNOWN_COST_USD  # if the request is cancelled, the call still runs
         try:
             answer = await run_in_threadpool(agent.answer, history + turn, client)
             new_items = turn + answer.output
-            budget.add(limits.cost(agent.model, answer.usage))
+            spent = limits.cost(agent.model, answer.usage)
         except Exception as exc:  # the model call failed; the session stays as it was
+            spent = 0.0
             log.error("model call failed: %s", type(exc).__name__)
             return error(502, "Balu cannot answer right now. Please try again later.")
         finally:
+            budget.settle(spent)
             sessions.finish(session_id, new_items)
+            if new_items is None and trial is not None:
+                trials.release(visitor, trial)
         response = JSONResponse({"session_id": session_id, "answer": answer.text})
-        if not history:  # the first answer uses up one of the visitor's trial conversations
-            trials.record(visitor)
+        if trial is not None:  # the first answer uses up one of the visitor's trial conversations
             used = limits.trials_used(request.cookies.get(limits.TRIAL_COOKIE))
             response.set_cookie(
                 limits.TRIAL_COOKIE,
@@ -200,7 +217,7 @@ def create_app(
         return PlainTextResponse(ROBOTS_TXT)
 
     async def page(request: Request) -> FileResponse:
-        return FileResponse(STATIC / "index.html", headers=PAGE_HEADERS)
+        return FileResponse(STATIC / "index.html")
 
     return Starlette(
         routes=[
@@ -210,7 +227,7 @@ def create_app(
             Route("/robots.txt", robots),
             Mount("/static", StaticFiles(directory=STATIC), name="static"),
         ],
-        middleware=[Middleware(NoIndex)],
+        middleware=[Middleware(ResponseHeaders)],
     )
 
 

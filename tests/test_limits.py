@@ -75,15 +75,15 @@ def test_windows_slide_and_the_daily_cap_resets() -> None:
     clock, day = Clock(), [date(2026, 12, 9)]
     rate = RateLimit(per_ip=((60, 1), (3600, 2)), per_day=3, clock=clock, today=lambda: day[0])
     assert rate.check("a") is None
-    assert rate.check("a")[0] == "ip"
+    assert rate.check("a") == 61
     clock.now += 61
     assert rate.check("a") is None
     clock.now += 61
-    assert rate.check("a") == ("ip", 3600 - 122 + 1)  # hourly window
+    assert rate.check("a") == 3600 - 122 + 1  # hourly window
     assert rate.check("b") is None
-    assert rate.check("c") == ("day", 3600)  # three messages today
+    assert [rate.take_day() for _ in range(4)] == [True, True, True, False]
     day[0] = date(2026, 12, 10)
-    assert rate.check("c") is None
+    assert rate.take_day()
 
 
 def test_conversation_ends_after_the_turn_limit() -> None:
@@ -138,17 +138,20 @@ def test_trials_per_ip_slide_and_store_no_address() -> None:
     trials = Trials(limit=(100, 1), clock=clock)
     key = limits.visitor("1.2.3.4")
     assert "1.2.3.4" not in key and key == limits.visitor("1.2.3.4")
-    assert trials.allowed(key)
-    trials.record(key)
-    assert not trials.allowed(key)
+    assert trials.take(key) is not None
+    assert trials.take(key) is None
     clock.now += 101
-    assert trials.allowed(key)
+    start = trials.take(key)
+    assert start is not None
+    trials.release(key, start)
+    assert trials.take(key) is not None
 
 
 def test_a_failed_first_answer_does_not_use_up_the_trial() -> None:
-    client = api(FakeModel(fail=True))
-    failed = start(client)
+    trials, budget = Trials(limit=(86400, 1)), Budget(per_day=0.05)
+    failed = start(api(FakeModel(fail=True), trials=trials, budget=budget))
     assert failed.status_code == 502 and "set-cookie" not in failed.headers
+    assert start(api(FakeModel(), trials=trials, budget=budget)).is_success
 
 
 def test_no_model_call_once_the_daily_budget_is_spent() -> None:
@@ -162,7 +165,7 @@ def test_no_model_call_once_the_daily_budget_is_spent() -> None:
     assert resting.status_code == 429 and resting.headers["Retry-After"] == "3600"
     assert len(model.requests) == 2
     day[0] = date(2026, 12, 12)
-    assert not budget.exhausted()
+    assert budget.reserve()
 
 
 def test_cost_from_usage() -> None:

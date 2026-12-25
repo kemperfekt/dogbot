@@ -7,6 +7,9 @@ two trial conversations per visitor (cookie and client IP) and a daily budget in
 the usage OpenAI reports. The spend limit of the OpenAI project stays the last line.
 Counters live in memory of the single instance and reset on restart. Client IPs are
 kept only as salted hashes; the salt is random per process, so a restart forgets them.
+
+Admission is atomic: a request takes its trial, its place in the day and a high
+estimate of the cost before the model call, and gives back afterwards what it did not use.
 """
 
 import hashlib
@@ -72,8 +75,8 @@ class RateLimit:
         self._day, self._count = None, 0
         self._lock = threading.Lock()
 
-    def check(self, ip: str) -> tuple[str, int] | None:
-        """Count one message; return (reason, retry-after seconds) if it is over a limit."""
+    def check(self, ip: str) -> int | None:
+        """Count one request; return the seconds to wait if the client is over a limit."""
         with self._lock:
             now, longest = self.clock(), max(w for w, _ in self.per_ip)
             hits = self._hits.pop(ip, deque())
@@ -85,14 +88,19 @@ class RateLimit:
             for window, limit in self.per_ip:
                 recent = [t for t in hits if t > now - window]
                 if len(recent) >= limit:
-                    return "ip", int(recent[0] + window - now) + 1
+                    return int(recent[0] + window - now) + 1
+            hits.append(now)
+            return None
+
+    def take_day(self) -> bool:
+        """Count one model call; False if the instance has used up its day."""
+        with self._lock:
             if self._day != self.today():
                 self._day, self._count = self.today(), 0
             if self._count >= self.per_day:
-                return "day", 3600
-            hits.append(now)
+                return False
             self._count += 1
-            return None
+            return True
 
 
 class Trials:
@@ -114,15 +122,23 @@ class Trials:
             self._starts.popitem(last=False)
         return starts
 
-    def allowed(self, key: str) -> bool:
-        with self._lock:
-            return len(self._recent(key)) < self.limit
-
-    def record(self, key: str) -> None:
+    def take(self, key: str) -> float | None:
+        """Count one conversation; return its start for `release`, None if over the limit."""
         with self._lock:
             starts = self._recent(key)
-            starts.append(self.clock())
+            if len(starts) >= self.limit:
+                return None
+            now = self.clock()
+            starts.append(now)
             self._starts[key] = starts
+            return now
+
+    def release(self, key: str, start: float) -> None:
+        """Give back a conversation that got no answer."""
+        with self._lock:
+            starts = self._recent(key)
+            if start in starts:
+                starts.remove(start)
 
 
 def cost(model: str, usage: dict | None) -> float:
@@ -143,18 +159,26 @@ class Budget:
         self.per_day = per_day
         self.today = today or (lambda: datetime.now(UTC).date())
         self._day, self._spent = None, 0.0
+        self._reserved = 0.0  # running calls, across midnight
         self._lock = threading.Lock()
 
     def _roll(self) -> None:
         if self._day != self.today():
             self._day, self._spent = self.today(), 0.0
 
-    def exhausted(self) -> bool:
+    def reserve(self) -> bool:
+        """Set aside a high estimate for one answer; False if the budget does not cover it."""
         with self._lock:
             self._roll()
-            return self._spent >= self.per_day
+            planned = self._spent + self._reserved + UNKNOWN_COST_USD
+            if planned > self.per_day + 1e-9:  # tolerance for sums of floats
+                return False
+            self._reserved += UNKNOWN_COST_USD
+            return True
 
-    def add(self, usd: float) -> None:
+    def settle(self, usd: float) -> None:
+        """Replace one reservation by the real cost."""
         with self._lock:
             self._roll()
+            self._reserved = max(0.0, self._reserved - UNKNOWN_COST_USD)
             self._spent += usd
