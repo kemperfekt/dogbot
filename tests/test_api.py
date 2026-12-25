@@ -1,6 +1,7 @@
 """Chat API (story 2.4) with a simulated model."""
 
 import threading
+from urllib.robotparser import RobotFileParser
 
 import pytest
 from dogbot.agent import Agent
@@ -149,8 +150,24 @@ def test_a_browser_without_sec_fetch_site_is_accepted() -> None:
     assert api.post("/chat", json={"message": "Hallo"}).is_success
 
 
-def test_crawlers_are_kept_out() -> None:
+def test_search_engines_can_read_the_noindex() -> None:
     api = client(FakeModel())
-    robots = api.get("/robots.txt")
-    assert robots.text == "User-agent: *\nDisallow: /\n"
-    assert api.get("/").headers["x-robots-tag"] == "noindex, nofollow"
+    rules = RobotFileParser()
+    rules.parse(api.get("/robots.txt").text.splitlines())
+    for crawler in ("Googlebot", "bingbot", "OAI-SearchBot"):
+        assert rules.can_fetch(crawler, "/") and rules.can_fetch(crawler, "/static/app.js")
+        assert not rules.can_fetch(crawler, "/chat")
+    for crawler in ("GPTBot", "ClaudeBot", "CCBot"):
+        assert not rules.can_fetch(crawler, "/")
+    for path in ("/", "/static/app.js", "/robots.txt", "/healthz", "/missing"):
+        assert api.get(path).headers["x-robots-tag"] == "noindex, nofollow", path
+
+
+@pytest.mark.parametrize("method", ["GET", "HEAD", "OPTIONS"])
+def test_a_crawler_visit_never_calls_the_model(method: str) -> None:
+    model = FakeModel()
+    api = TestClient(create_app(Agent(), model, Sessions()))  # no browser headers
+    for path in ("/", "/chat", "/chat?message=Hallo", "/robots.txt", "/healthz", "/static/app.js"):
+        api.request(method, path, headers={"User-Agent": "Googlebot/2.1"})
+    api.post("/chat", json={"message": "Hallo"}, headers={"User-Agent": "Googlebot/2.1"})
+    assert model.requests == []
