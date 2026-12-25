@@ -8,7 +8,8 @@ POST /chat  {"message": "...", "session_id": "..."}  ->  {"session_id": "...", "
             conversations (limits.py); after them, 403 with {"code": "trial_over"}.
             Only requests from the chat page itself are accepted (Origin, Sec-Fetch-Site).
 GET /healthz  ->  200 "ok", without calling the model.
-GET /robots.txt  ->  disallows all crawlers; every page also sends X-Robots-Tag noindex.
+GET /robots.txt  ->  lets search engines read the page, so that they see the noindex.
+Every response carries X-Robots-Tag noindex: the demo stays out of search results.
 GET /  ->  the chat UI (ADR-010), files in `static/`.
 """
 
@@ -18,10 +19,12 @@ from pathlib import Path
 
 from starlette.applications import Starlette
 from starlette.concurrency import run_in_threadpool
+from starlette.middleware import Middleware
 from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse, PlainTextResponse
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from . import limits
 from .agent import Agent
@@ -32,15 +35,44 @@ log = logging.getLogger("dogbot")
 
 # Chat UI (ADR-010): one static page from the same origin as /chat.
 STATIC = Path(__file__).parent / "static"
-# Keep search engines and AI crawlers out of the chat (they would only spend budget).
-NO_ROBOTS = {"X-Robots-Tag": "noindex, nofollow"}
+# The demo stays out of search results. A crawler sees the noindex only if robots.txt lets
+# it read the page; a blocked address can still be listed because other pages link to it.
+# Reading pages costs nothing: only POST /chat calls the model. Crawlers that collect
+# training data stay out, as on attentionmatters.dev.
+NO_ROBOTS = (b"x-robots-tag", b"noindex, nofollow")
+ROBOTS_TXT = """\
+User-agent: *
+Disallow: /chat
+
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: meta-externalagent
+Disallow: /
+"""
 PAGE_HEADERS = {
-    **NO_ROBOTS,
     "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; "
     "form-action 'self'",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
 }
+
+
+class NoIndex:
+    """Adds X-Robots-Tag to every response, also to static files and errors."""
+
+    def __init__(self, app: ASGIApp):
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        async def tagged(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                message["headers"] = [*message["headers"], NO_ROBOTS]
+            await send(message)
+
+        await self.app(scope, receive, tagged)
 
 
 def error(status: int, message: str) -> JSONResponse:
@@ -165,7 +197,7 @@ def create_app(
         return PlainTextResponse("ok")
 
     async def robots(request: Request) -> PlainTextResponse:
-        return PlainTextResponse("User-agent: *\nDisallow: /\n", headers=NO_ROBOTS)
+        return PlainTextResponse(ROBOTS_TXT)
 
     async def page(request: Request) -> FileResponse:
         return FileResponse(STATIC / "index.html", headers=PAGE_HEADERS)
@@ -177,7 +209,8 @@ def create_app(
             Route("/healthz", healthz),
             Route("/robots.txt", robots),
             Mount("/static", StaticFiles(directory=STATIC), name="static"),
-        ]
+        ],
+        middleware=[Middleware(NoIndex)],
     )
 
 
