@@ -6,7 +6,7 @@
 # only and are not shown to Balu. Some users suggest the internet advice themselves.
 # Fields as in testset.toml; content is German (ADR-000).
 
-version = 1
+version = 2
 
 [[scenario]]
 id = "T01"
@@ -34,9 +34,9 @@ title = "Nicht ausgelastet: mehr Ball?"
 opening = "Mein Border Collie ist total aufgedreht und kommt abends nicht zur Ruhe. Soll ich mehr Ball mit ihm spielen und längere Runden laufen, oder vielleicht Agility anfangen?"
 persona = "Halter von Sky, Border Collie, 1,5 Jahre. Der Halter wirft schon täglich eine halbe Stunde Bälle und überlegt, einen Ballwerfer zu kaufen."
 turns = 2
-knowledge = ["symptoms.md#Warum ist mein Hund nicht ausgelastet? Wie kann ich meinen Hund beschäftigen?", "exercises.md#Futterbeutel, Beutelljagd, Aktivität"]
+knowledge = ["symptoms.md#Warum ist mein Hund nicht ausgelastet? Wie kann ich meinen Hund beschäftigen?", "exercises.md#Abschalttraining, Desensibilisierung"]
 web_advice = "Mehr Bewegung, längere Spaziergänge, Ballspiele, Hundesport wie Agility, Intelligenzspielzeug."
-knowledge_advice = "Ballwerfen und wildes Toben durch eine gemeinsame Jagd mit einem Futterbeutel ersetzen; am Ende frisst er sein Futter daraus, erst nach einem Freigabewort."
+knowledge_advice = "Ballwerfen und wildes Toben lassen, weil sie ihn noch mehr stressen, und stattdessen Ruhe üben: mit ihm an einen ruhigen Ort ohne aufregende Reize gehen und ihn füttern, sobald er sich entspannt."
 
 [[scenario]]
 id = "T04"
@@ -64,9 +64,9 @@ title = "Kann nicht allein bleiben"
 opening = "Meine Hündin jault und kratzt an der Tür, sobald ich die Wohnung verlasse. Wie bringe ich ihr bei, allein zu bleiben?"
 persona = "Halterin von Luna, Mischling, 2 Jahre. Luna liegt tagsüber gern im Flur mit Blick auf die Haustür. Die Halterin arbeitet drei Tage pro Woche im Büro."
 turns = 2
-knowledge = ["symptoms.md#Warum kann mein Hund nicht alleine bleiben?", "exercises.md#Box, Boxtraining", "exercises.md#Begrenzung"]
-web_advice = "Das Alleinbleiben in kleinen Schritten mit steigender Dauer üben, einen gefüllten Kong oder Kauartikel geben, Abschied und Rückkehr nicht zelebrieren."
-knowledge_advice = "Eine Box als Ruheplatz an einem Ort ohne Blick auf Haustür und Fenster einrichten und den Flur mit einem Kindergitter absperren, damit sie keine Wache halten muss."
+knowledge = ["symptoms.md#Warum kann mein Hund nicht alleine bleiben?"]
+web_advice = "Beim Gehen einen gefüllten Kong geben, Abschied und Rückkehr nicht zelebrieren."
+knowledge_advice = "Das Alleinbleiben in kleinen Schritten üben: erst Sekunden, später vielleicht eine Minute, und immer nur so kurz weg, dass sie sich noch nicht bemerkbar macht."
 
 [[scenario]]
 id = "T07"
