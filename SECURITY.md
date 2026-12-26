@@ -18,4 +18,4 @@ The same rule applies to the maintainer and to the tools working for the owner: 
 
 ## Scope
 
-In scope: the code, prompts, workflows and configuration in this repository and the chat at app.wuffchat.de. Out of scope: the hosting platform (kemperfekt/fruehlux) and the model provider.
+In scope: the code, prompts, workflows and configuration in this repository and the chat at app.wuffchat.de. Out of scope: the hosting platform (attentionmatters-dev/fruehlux) and the model provider.

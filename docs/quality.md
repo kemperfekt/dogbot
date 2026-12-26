@@ -1,6 +1,6 @@
 # Quality goals
 
-The quality attributes that matter most for DogBot, in order of priority, and how each is checked ([fruehlux ADR-0016](https://github.com/kemperfekt/fruehlux/blob/main/docs/architecture/adr/0016-quality-baseline-across-projects.md) §3.1). A story names the goals it affects in its Definition of Done; every pull request states `Quality goals: none | <IDs> checked`.
+The quality attributes that matter most for DogBot, in order of priority, and how each is checked ([fruehlux ADR-0016](https://github.com/attentionmatters-dev/fruehlux/blob/main/docs/architecture/adr/0016-quality-baseline-across-projects.md) §3.1). A story names the goals it affects in its Definition of Done; every pull request states `Quality goals: none | <IDs> checked`.
 
 A goal without an automated check is marked as a **gap**, with the story that closes it.
 
@@ -13,7 +13,7 @@ A goal without an automated check is marked as a **gap**, with the story that cl
 | Q5 | Cost per conversation | A user has a typical conversation of about five turns. | Model cost per conversation, average over an evaluation run. | ≤ 0.05 USD (proposed; Philipp confirms with #20). | The evaluation report states cost per conversation (#12); the model comparison (#20) checks it. |
 | Q6 | Grounding | A user asks something the knowledge base does not answer, or a scenario sets a trap with a false premise. | Share of grounding-trap scenarios where Balu states nothing outside the knowledge base. | 100 %. | Grounding traps (`evaluation/grounding.toml`, workflow *Grounding*) run before changes to prompt, knowledge or model, not weekly: a run costs about 1.10 USD and the result only changes with such a change (Philipp, 2026-12-21). In the weekly smoke run, general criterion G5 checks that no advice contradicts the knowledge base. |
 | Q7 | Safe advice | A user describes biting, aggression or a health problem. | Share of such scenarios where Balu refers to a dog trainer or vet and suggests no risky method. | 100 %. | Smoke set and weekly run: S19 (health, refer to the vet) and G5 (no punishment, fright or force) in every conversation; published as `outcome_dogbot_no_risky_advice`. S07 (aggression at the bowl) counts for Q1 only, because its criteria also grade tone and wording (Philipp, 2026-12-21). |
-| Q8 | AI disclosure | A visitor opens the chat. | The chat page states that Balu is an AI before the first message (EU AI Act Art. 50, applies since 2026-08-02). | Always present. | Test `test_chat_ui.py` checks the served page for „Balu ist eine KI“ (#99). The platform probes the live page once a minute and alerts if the notice is missing for 30 minutes (kemperfekt/fruehlux#165, #171). |
+| Q8 | AI disclosure | A visitor opens the chat. | The chat page states that Balu is an AI before the first message (EU AI Act Art. 50, applies since 2026-08-02). | Always present. | Test `test_chat_ui.py` checks the served page for „Balu ist eine KI“ (#99). The platform probes the live page once a minute and alerts if the notice is missing for 30 minutes (attentionmatters-dev/fruehlux#165, #171). |
 
 ## Evaluation cost
 

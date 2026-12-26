@@ -1,6 +1,6 @@
 # Threat model
 
-- **Purpose:** Threats to WuffChat (DogBot), their risk and the mitigations in place, following the threat modeling standard of Attention Matters (STRIDE, OWASP Top 10 for LLM Applications). Base model: [fruehlux threat model](https://github.com/kemperfekt/fruehlux/blob/main/docs/architecture/threat-model.md).
+- **Purpose:** Threats to WuffChat (DogBot), their risk and the mitigations in place, following the threat modeling standard of Attention Matters (STRIDE, OWASP Top 10 for LLM Applications). Base model: [fruehlux threat model](https://github.com/attentionmatters-dev/fruehlux/blob/main/docs/architecture/threat-model.md).
 - **Status:** Draft
 - **Date:** 2026-12-20 (last change)
 
@@ -47,7 +47,7 @@ flowchart LR
 
 | ID | Element | STRIDE | Threat | Risk | Reason |
 | --- | --- | --- | --- | --- | --- |
-| T1 | F1, F2 | D | Abuse of the public chat spends money and makes the chat unavailable for the day (OWASP LLM: unbounded consumption). | medium | Public without login ([fruehlux ADR-0027](https://github.com/kemperfekt/fruehlux/blob/main/docs/architecture/adr/0027-release-wuffchat-without-login.md)); every answer costs money. |
+| T1 | F1, F2 | D | Abuse of the public chat spends money and makes the chat unavailable for the day (OWASP LLM: unbounded consumption). | medium | Public without login ([fruehlux ADR-0027](https://github.com/attentionmatters-dev/fruehlux/blob/main/docs/architecture/adr/0027-release-wuffchat-without-login.md)); every answer costs money. |
 | T2 | F1 | S | A script or a visitor gets around the trial limit and the origin check. | medium | Cookie and origin header are set by the client; a remote-controlled browser looks like a visitor. |
 | T3 | F1, F2 | T | A visitor's message makes Balu leave his role and say harmful or off-topic things in WuffChat's name (OWASP LLM: prompt injection). | medium | Answers are public in effect (screenshots); the model follows the conversation. |
 | T4 | F1 | T, E | A model answer is rendered as HTML and runs script in the visitor's browser (OWASP LLM: improper output handling). | low | Answers echo user input and are model output. |
@@ -65,7 +65,7 @@ flowchart LR
 | Threat | Decision | Mitigation | Evidence |
 | --- | --- | --- | --- |
 | T1 | mitigate | Message at most 1,000 characters and body at most 8 KiB, rate limit per client address, two trial conversations per visitor with at most 10 messages each, a daily budget of 0.50 USD that closes the chat for the day; each request takes its share of the limits before the model call; the OpenAI project limit is the last line. Known limit: counters are in memory, so a restart resets them. | [`limits.py`](../../app/dogbot/limits.py), [`test_limits.py`](../../tests/test_limits.py), [`test_admission.py`](../../tests/test_admission.py), [`test_api.py`](../../tests/test_api.py) |
-| T2 | accept | The origin check stops casual scripts only; the daily budget caps the damage of anything that gets through. Accepted by the owner with the release without login. | [fruehlux ADR-0027](https://github.com/kemperfekt/fruehlux/blob/main/docs/architecture/adr/0027-release-wuffchat-without-login.md), [`api.py`](../../app/dogbot/api.py) |
+| T2 | accept | The origin check stops casual scripts only; the daily budget caps the damage of anything that gets through. Accepted by the owner with the release without login. | [fruehlux ADR-0027](https://github.com/attentionmatters-dev/fruehlux/blob/main/docs/architecture/adr/0027-release-wuffchat-without-login.md), [`api.py`](../../app/dogbot/api.py) |
 | T3 | mitigate | Balu's system prompt sets role and topic; the test set checks leaving the role (S17) and topics without a dog (S18); the model has no tools, so it can only answer, not act; conversations end after 10 messages. Known limit: prompt injection cannot be ruled out, only made unlikely. | [`balu.md`](../../app/dogbot/balu.md), [`testset.toml`](../../evaluation/testset.toml), [`agent.py`](../../app/dogbot/agent.py) |
 | T4 | mitigate | The chat page shows answers with `textContent`, never as HTML; a strict Content-Security-Policy allows only the page's own origin. | [`app.js`](../../app/dogbot/static/app.js), [`api.py`](../../app/dogbot/api.py), [`test_chat_ui.py`](../../tests/test_chat_ui.py) |
 | T5 | mitigate | Session IDs are 128-bit random values; a response contains only the newest answer, never the history; sessions expire after an hour of inactivity. | [`sessions.py`](../../app/dogbot/sessions.py) |

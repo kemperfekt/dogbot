@@ -1,4 +1,4 @@
-/* Colours and mark of the WuffChat project page (kemperfekt/sites): teal #13B9A6, yellow #FDB913. */
+/* Colours and mark of the WuffChat project page (attentionmatters-dev/sites): teal #13B9A6, yellow #FDB913. */
 :root { color-scheme: light dark; --accent: #13B9A6; --accent-2: #FDB913; --ink: #1C1F24; }
 * { box-sizing: border-box; }
 body { margin: 0 auto; max-width: 42rem; min-height: 100vh; display: flex; flex-direction: column;

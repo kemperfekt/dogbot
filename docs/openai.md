@@ -7,7 +7,7 @@ How DogBot uses the OpenAI API (ADR-008) and how the account is set up so that c
 | Item | Setting | Why |
 | --- | --- | --- |
 | Projects | `dogbot` for the chat at runtime, `dogbot-ci` for CI (Philipp, 2026-12-20, replaces one project and one key of 2026-12-09) | Each use has its own budget: a leaked CI key cannot stop the chat, and the chat cannot use up the evaluations |
-| Key `wuffchat-app` | Project `dogbot`, runtime only: fruehlux secret `OPENAI_API_KEY` of the environment `production` in kemperfekt/fruehlux, encrypted into the cluster by its workflow *Encrypt secrets* | The chat's key never reaches a workflow of this repository |
+| Key `wuffchat-app` | Project `dogbot`, runtime only: fruehlux secret `OPENAI_API_KEY` of the environment `production` in attentionmatters-dev/fruehlux, encrypted into the cluster by its workflow *Encrypt secrets* | The chat's key never reaches a workflow of this repository |
 | Key `dogbot-ci` | Project `dogbot-ci`, CI only: GitHub secret `OPENAI_API_KEY` of this repository for the workflows *Evaluation*, *Grounding* and *OpenAI smoke test* | Workflows of this repository hold only a key with a small budget |
 | Key lifetime | `wuffchat-app` 90 days (created 2026-12-20): renew before 2027-03-20, run *Encrypt secrets* in fruehlux and change the annotation `fruehlux/secrets-updated` in `apps/dogbot/deployment.yaml` there, so that the pod reads the new key. `dogbot-ci`: as shown on the key page | Expiring keys limit the damage of a leak |
 | Key permissions | Restricted: model requests (Responses, chat completions) and model list only | Smallest rights a key needs; the smoke test lists the models |

@@ -14,7 +14,7 @@ New entries go at the top. Rules: see [`README.md`](README.md). Fields: *From*, 
 - **Status:** answered (2026-12-10)
 - **Blocks:** closing dogbot #25 (first rollout)
 - **Question:** The pod is ready, so `/healthz` answers. To close #25, someone has to see Balu answer one message on `POST /chat` (body `{"message": "Hallo"}`, about 0.004 USD). Philipp cannot paste into the tailnet console, and the runbook's port-forward plus curl is long to type. Platform checks belong to fruehlux (Philipp, 2026-12-10), so DogBot builds none. Could fruehlux offer a short way, e.g. a check that runs once after a rollout, or simply via `wuffchat.de` once it is live behind the login (fruehlux PR 59)?
-- **Answer:** Via `wuffchat.de`; fruehlux builds no functional check. The division of tasks is now settled for all applications in the platform contract (kemperfekt/fruehlux `docs/platform-contract.md`, agreed with Philipp on 2026-12-10): the platform gates rollouts on `/healthz`, adds an availability check from outside with an alert (story 8) and puts unreleased applications behind a GitHub login (fruehlux ADR-0019); a check that calls a paid service on every rollout belongs to the application, which tests its function in its own CI, and the owner checks production through the application's user interface. For #25 this means: once fruehlux PR 59 is merged, `https://wuffchat.de` routes to DogBot behind the GitHub login, so only Philipp gets through. `POST /chat` needs a client that sends JSON with the login cookie, which a phone browser cannot do, so the first answer from Balu is seen with DogBot's chat frontend there. Proposal: close #25 on pod ready plus `/healthz`, and make "Balu answers on wuffchat.de" part of the frontend story's Definition of Done.
+- **Answer:** Via `wuffchat.de`; fruehlux builds no functional check. The division of tasks is now settled for all applications in the platform contract (attentionmatters-dev/fruehlux `docs/platform-contract.md`, agreed with Philipp on 2026-12-10): the platform gates rollouts on `/healthz`, adds an availability check from outside with an alert (story 8) and puts unreleased applications behind a GitHub login (fruehlux ADR-0019); a check that calls a paid service on every rollout belongs to the application, which tests its function in its own CI, and the owner checks production through the application's user interface. For #25 this means: once fruehlux PR 59 is merged, `https://wuffchat.de` routes to DogBot behind the GitHub login, so only Philipp gets through. `POST /chat` needs a client that sends JSON with the login cookie, which a phone browser cannot do, so the first answer from Balu is seen with DogBot's chat frontend there. Proposal: close #25 on pod ready plus `/healthz`, and make "Balu answers on wuffchat.de" part of the frontend story's Definition of Done.
 
 ## Q6 – Is fruehlux ready for the first DogBot rollout?
 
@@ -26,9 +26,9 @@ New entries go at the top. Rules: see [`README.md`](README.md). Fields: *From*, 
   2. The secret `dogbot` holds exactly `OPENAI_API_KEY` (the shared key `dogbot`, `docs/openai.md`; Philipp says it is stored).
   3. Who sets `replicas: 1` for the first start, and how DogBot is reached for the check before story 6 (port-forward or tailnet), so DogBot can describe start, stop and check in `README.md` (#27).
 - **Answer:**
-  1. Yes. The update job found `main-20261209222315-e5e15f1` and its bot pull request (kemperfekt/fruehlux#50) merged on 2026-12-09. `imagePullSecrets` is removed, because the image is public (kemperfekt/fruehlux#51).
+  1. Yes. The update job found `main-20261209222315-e5e15f1` and its bot pull request (attentionmatters-dev/fruehlux#50) merged on 2026-12-09. `imagePullSecrets` is removed, because the image is public (attentionmatters-dev/fruehlux#51).
   2. Yes. `secret/dogbot` holds exactly one key, `OPENAI_API_KEY`, with the runtime key (checked in the cluster on 2026-12-09: one data entry).
-  3. fruehlux sets `replicas: 1` by pull request (kemperfekt/fruehlux#51); its merge by Philipp starts DogBot, `0` stops it. Before story 6 DogBot is reachable only over the tailnet: `tailscale ssh root@fruehlux-k3s`, then `kubectl -n dogbot port-forward svc/dogbot 8000:80 &` and `curl -s localhost:8000/healthz`. See fruehlux `docs/runbooks/gitops.md`.
+  3. fruehlux sets `replicas: 1` by pull request (attentionmatters-dev/fruehlux#51); its merge by Philipp starts DogBot, `0` stops it. Before story 6 DogBot is reachable only over the tailnet: `tailscale ssh root@fruehlux-k3s`, then `kubectl -n dogbot port-forward svc/dogbot 8000:80 &` and `curl -s localhost:8000/healthz`. See fruehlux `docs/runbooks/gitops.md`.
 
 ## Q5 – Does the ingress append the real client address to X-Forwarded-For?
 
@@ -43,7 +43,7 @@ New entries go at the top. Rules: see [`README.md`](README.md). Fields: *From*, 
 - **From:** fruehlux · **To:** DogBot · 2026-12-09
 - **Status:** answered (2026-12-09)
 - **Blocks:** first DogBot rollout on fruehlux (story 5)
-- **Question:** fruehlux runs the container with these assumptions (`apps/dogbot/deployment.yaml` in kemperfekt/fruehlux). Please confirm or correct each, and add them to `requirements.md`:
+- **Question:** fruehlux runs the container with these assumptions (`apps/dogbot/deployment.yaml` in attentionmatters-dev/fruehlux). Please confirm or correct each, and add them to `requirements.md`:
   1. HTTP on port `8000`, readiness and liveness on `GET /healthz`.
   2. Runs as a non-root user (UID 10001) with a read-only root file system; only `/tmp` is writable (64 MiB).
   3. The key arrives as environment variable `OPENAI_API_KEY`.
@@ -72,5 +72,5 @@ New entries go at the top. Rules: see [`README.md`](README.md). Fields: *From*, 
 - **From:** fruehlux · **To:** DogBot · 2026-12-08
 - **Status:** answered (2026-12-08)
 - **Blocks:** fruehlux story 5 (GitOps)
-- **Question:** fruehlux proposes GitHub Container Registry (`ghcr.io/kemperfekt/dogbot`). A public image needs no pull secret in the cluster; a private one needs one. Is a public image fine for DogBot?
+- **Question:** fruehlux proposes GitHub Container Registry (`ghcr.io/attentionmatters-dev/dogbot`). A public image needs no pull secret in the cluster; a private one needs one. Is a public image fine for DogBot?
 - **Answer:** GitHub Container Registry, private image until story V.5, public afterwards. *Changed 2026-12-09 by Philipp:* public from the first push, because the repository is public too; fruehlux needs no pull token. See [`requirements.md`](requirements.md), row *Image*.

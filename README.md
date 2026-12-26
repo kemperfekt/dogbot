@@ -1,10 +1,10 @@
 # DogBot (WuffChat)
 
-[![CI](https://github.com/kemperfekt/dogbot/actions/workflows/ci.yml/badge.svg)](https://github.com/kemperfekt/dogbot/actions/workflows/ci.yml)
+[![CI](https://github.com/attentionmatters-dev/dogbot/actions/workflows/ci.yml/badge.svg)](https://github.com/attentionmatters-dev/dogbot/actions/workflows/ci.yml)
 
 A chat in which the dog **Balu** explains a dog's behaviour from the dog's point of view. Balu explains behaviour through four instincts (hunting, territorial, pack, sexual), based on the training content of Philipp Kemper, who writes the knowledge base. The public name is WuffChat; Balu speaks German.
 
-**Status (December 2026):** V3 is a release candidate. Balu runs on [fruehlux](https://github.com/kemperfekt/fruehlux) with his own chat page and meets the quality target (see [Quality](#quality)). The chat is live at [app.wuffchat.de](https://app.wuffchat.de), open without login, with two free trial conversations per visitor.
+**Status (December 2026):** V3 is a release candidate. Balu runs on [fruehlux](https://github.com/attentionmatters-dev/fruehlux) with his own chat page and meets the quality target (see [Quality](#quality)). The chat is live at [app.wuffchat.de](https://app.wuffchat.de), open without login, with two free trial conversations per visitor.
 
 ## How V3 works
 
@@ -43,8 +43,8 @@ Reports are in [`evaluation/reports/`](evaluation/reports/), quality goals in [`
 
 DogBot builds, fruehlux runs ([ADR-007](docs/adr/ADR-007-hosting-on-fruehlux.md)). No one runs commands on the cluster; every step is a change in Git.
 
-- **New version:** every merge to `main` publishes the image `ghcr.io/kemperfekt/dogbot`; fruehlux picks it up by pull request and deploys it.
-- **Start or stop:** set `replicas` to `1` or `0` in [`apps/dogbot/deployment.yaml`](https://github.com/kemperfekt/fruehlux/blob/main/apps/dogbot/deployment.yaml) in fruehlux.
+- **New version:** every merge to `main` publishes the image `ghcr.io/attentionmatters-dev/dogbot`; fruehlux picks it up by pull request and deploys it.
+- **Start or stop:** set `replicas` to `1` or `0` in [`apps/dogbot/deployment.yaml`](https://github.com/attentionmatters-dev/fruehlux/blob/main/apps/dogbot/deployment.yaml) in fruehlux.
 - **Details and open questions** between the two projects: [`docs/deployment/`](docs/deployment/README.md).
 
 Run locally (needs `OPENAI_API_KEY`):
@@ -68,7 +68,7 @@ tools/check.sh                               # all checks as in CI
 
 ## How it is built
 
-Philipp works as architect: he sets the goal of each story, approves decisions, prompts and knowledge texts, and merges. Claude (Anthropic's AI assistant) implements within that frame; CI is the binding control. The work is planned as [issues](https://github.com/kemperfekt/dogbot/issues) with epics E0 to E6.
+Philipp works as architect: he sets the goal of each story, approves decisions, prompts and knowledge texts, and merges. Claude (Anthropic's AI assistant) implements within that frame; CI is the binding control. The work is planned as [issues](https://github.com/attentionmatters-dev/dogbot/issues) with epics E0 to E6.
 
 ## Timeline
 
@@ -82,7 +82,7 @@ Philipp works as architect: he sets the goal of each story, approves decisions, 
 
 ## V2 and the first V3 attempt
 
-V2 lives in the repositories [dogbot-api](https://github.com/kemperfekt/dogbot-api) (backend), [dogbot-web](https://github.com/kemperfekt/dogbot-web) (chat frontend), [dogbot-data](https://github.com/kemperfekt/dogbot-data) (knowledge base and Weaviate loader) and [dogbot-www](https://github.com/kemperfekt/dogbot-www) (landing page). They are reference only and are not changed for V3. The `wuff-*` repositories are snapshots made for external demos in August 2025.
+V2 lives in the repositories [dogbot-api](https://github.com/attentionmatters-dev/dogbot-api) (backend), [dogbot-web](https://github.com/attentionmatters-dev/dogbot-web) (chat frontend), [dogbot-data](https://github.com/attentionmatters-dev/dogbot-data) (knowledge base and Weaviate loader) and [dogbot-www](https://github.com/attentionmatters-dev/dogbot-www) (landing page). They are reference only and are not changed for V3. The `wuff-*` repositories are snapshots made for external demos in August 2025.
 
 ### State and lessons learned of V2
 
@@ -90,21 +90,21 @@ V2 is closed with the tag `v2-final` in all five repositories. All links below p
 
 #### What V2 achieved
 
-- **A complete conversation from start to finish.** A dog owner describes a behaviour and gets the explanation from the dog's perspective, an exercise and the option to give feedback. The steps are defined in [`flow_models.py`](https://github.com/kemperfekt/dogbot-api/blob/v2-final/src/models/flow_models.py) and run by [`flow_engine.py`](https://github.com/kemperfekt/dogbot-api/blob/v2-final/src/core/flow_engine.py).
-- **Answers grounded in the knowledge base.** Weaviate finds the matching symptom and instinct texts, loaded from [`dogbot_content.xlsx`](https://github.com/kemperfekt/dogbot-data/tree/v2-final/data) by dogbot-data; GPT-4 only phrases them.
-- **Live in production.** Deployed on Scalingo on 2025-05-30, with a PWA frontend ([dogbot-web](https://github.com/kemperfekt/dogbot-web/tree/v2-final)) and a landing page ([dogbot-www](https://github.com/kemperfekt/dogbot-www/tree/v2-final)). The deployment was shut down in late 2025 for cost reasons.
-- **Basic protection.** API key per request, rate limiting and session tokens with expiry ([`src/core/security/`](https://github.com/kemperfekt/dogbot-api/tree/v2-final/src/core/security), [`test_security.py`](https://github.com/kemperfekt/dogbot-api/blob/v2-final/tests/test_security.py)).
+- **A complete conversation from start to finish.** A dog owner describes a behaviour and gets the explanation from the dog's perspective, an exercise and the option to give feedback. The steps are defined in [`flow_models.py`](https://github.com/attentionmatters-dev/dogbot-api/blob/v2-final/src/models/flow_models.py) and run by [`flow_engine.py`](https://github.com/attentionmatters-dev/dogbot-api/blob/v2-final/src/core/flow_engine.py).
+- **Answers grounded in the knowledge base.** Weaviate finds the matching symptom and instinct texts, loaded from [`dogbot_content.xlsx`](https://github.com/attentionmatters-dev/dogbot-data/tree/v2-final/data) by dogbot-data; GPT-4 only phrases them.
+- **Live in production.** Deployed on Scalingo on 2025-05-30, with a PWA frontend ([dogbot-web](https://github.com/attentionmatters-dev/dogbot-web/tree/v2-final)) and a landing page ([dogbot-www](https://github.com/attentionmatters-dev/dogbot-www/tree/v2-final)). The deployment was shut down in late 2025 for cost reasons.
+- **Basic protection.** API key per request, rate limiting and session tokens with expiry ([`src/core/security/`](https://github.com/attentionmatters-dev/dogbot-api/tree/v2-final/src/core/security), [`test_security.py`](https://github.com/attentionmatters-dev/dogbot-api/blob/v2-final/tests/test_security.py)).
 
 #### What V2 did not achieve
 
 - **No free conversation.** Every turn is bound to a state. Answers that did not fit the expected step led to repetitions and dead ends. The "enhanced FSM" until 2025-06-27 softened this with better prompts, but kept the fixed steps.
-- **No secret API key.** The frontend sends the key from the browser ([`Chat.jsx`](https://github.com/kemperfekt/dogbot-web/blob/v2-final/src/components/Chat.jsx)), so it was effectively public. It is worthless since the backend is shut down.
+- **No secret API key.** The frontend sends the key from the browser ([`Chat.jsx`](https://github.com/attentionmatters-dev/dogbot-web/blob/v2-final/src/components/Chat.jsx)), so it was effectively public. It is worthless since the backend is shut down.
 - **No real users.** V2 was live, but only tested by its developer; there was no feedback from dog owners.
-- **No measured quality.** There was no test set; improvements were judged case by case. Unit tests covered the code, not the quality of the answers, and some frontend tests are outdated (kemperfekt/dogbot-web#6).
+- **No measured quality.** There was no test set; improvements were judged case by case. Unit tests covered the code, not the quality of the answers, and some frontend tests are outdated (attentionmatters-dev/dogbot-web#6).
 
 #### The first V3 attempt
 
-From June to August 2025 a hand-built agent architecture with beliefs, goals and a flow tuner replaced the state machine ([`src/v3/` on `feature/agentic-v0.3`](https://github.com/kemperfekt/dogbot-api/tree/feature/agentic-v0.3/src/v3)). It never completed the happy path: the agent extracted the dog's name, breed and concern correctly, but the goals were not marked as done, so it kept asking for the same information. Several rounds of fixes in the goal and belief logic did not solve this. That was one reason the attempt was abandoned, and the frontend was reset to the V2 API on 2025-08-22.
+From June to August 2025 a hand-built agent architecture with beliefs, goals and a flow tuner replaced the state machine ([`src/v3/` on `feature/agentic-v0.3`](https://github.com/attentionmatters-dev/dogbot-api/tree/feature/agentic-v0.3/src/v3)). It never completed the happy path: the agent extracted the dog's name, breed and concern correctly, but the goals were not marked as done, so it kept asking for the same information. Several rounds of fixes in the goal and belief logic did not solve this. That was one reason the attempt was abandoned, and the frontend was reset to the V2 API on 2025-08-22.
 
 #### Lessons for V3
 
