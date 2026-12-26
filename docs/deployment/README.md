@@ -1,6 +1,6 @@
 # Deployment on fruehlux
 
-DogBot V3 runs on [fruehlux](https://github.com/kemperfekt/fruehlux) (ADR-007). This folder is where the two projects talk to each other.
+DogBot V3 runs on [fruehlux](https://github.com/attentionmatters-dev/fruehlux) (ADR-007). This folder is where the two projects talk to each other.
 
 | File | Purpose |
 | --- | --- |
@@ -21,9 +21,9 @@ Communication is **asynchronous and in writing**: the files in this folder are t
 
 ## Start, stop and check
 
-Each step is a pull request in [kemperfekt/fruehlux](https://github.com/kemperfekt/fruehlux); no one runs commands on the cluster (ADR-007, fruehlux ADR-0017).
+Each step is a pull request in [attentionmatters-dev/fruehlux](https://github.com/attentionmatters-dev/fruehlux); no one runs commands on the cluster (ADR-007, fruehlux ADR-0017).
 
-1. **New version:** every merge to `main` here publishes `ghcr.io/kemperfekt/dogbot:main-<timestamp>-<sha>` (workflow *Image*). fruehlux's job *Update DogBot image* opens a pull request that bumps the tag in `apps/dogbot/kustomization.yaml` within 15 minutes; it merges by itself once green, and Flux deploys it. Roll back by reverting that pull request.
+1. **New version:** every merge to `main` here publishes `ghcr.io/attentionmatters-dev/dogbot:main-<timestamp>-<sha>` (workflow *Image*). fruehlux's job *Update DogBot image* opens a pull request that bumps the tag in `apps/dogbot/kustomization.yaml` within 15 minutes; it merges by itself once green, and Flux deploys it. Roll back by reverting that pull request.
 2. **Start or stop:** set `replicas` to `1` or `0` in `apps/dogbot/deployment.yaml` there. Never more than `1` (sessions and limits live in memory).
 3. **Check:** fruehlux provides it (runbook `docs/runbooks/gitops.md` there): READY 1/1 in `kubectl -n dogbot get pods` means `/healthz` answers. Whether Balu answers is checked through the chat frontend on `https://app.wuffchat.de`, public without login once fruehlux ADR-0027 is accepted (Q7, Q8, fruehlux `docs/platform-contract.md`).
  This repository builds, tests and publishes the container image; fruehlux deploys it by GitOps.

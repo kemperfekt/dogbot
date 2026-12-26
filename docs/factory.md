@@ -1,6 +1,6 @@
 # Shared building blocks
 
-DogBot uses the shared building blocks of the software factory. Since 2026-12-20 the factory lives in the private umbrella repository Attention-Matters (its ADR-0001 supersedes [fruehlux ADR-0012](https://github.com/kemperfekt/fruehlux/blob/main/docs/architecture/adr/0012-shared-building-blocks.md)); the scripts and their tests keep their reference implementation in [fruehlux](https://github.com/kemperfekt/fruehlux). This list records where each building block comes from and whether it still matches its origin. Check it before changing a building block listed here, and update it in the same pull request.
+DogBot uses the shared building blocks of the software factory. Since 2026-12-20 the factory lives in the private umbrella repository Attention-Matters (its ADR-0001 supersedes [fruehlux ADR-0012](https://github.com/attentionmatters-dev/fruehlux/blob/main/docs/architecture/adr/0012-shared-building-blocks.md)); the scripts and their tests keep their reference implementation in [fruehlux](https://github.com/attentionmatters-dev/fruehlux). This list records where each building block comes from and whether it still matches its origin. Check it before changing a building block listed here, and update it in the same pull request.
 
 **Status:** *same* (identical to the origin), *adapted* (same principle, project-specific content), *diverging* (deliberately different).
 
